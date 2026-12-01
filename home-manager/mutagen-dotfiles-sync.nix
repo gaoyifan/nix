@@ -146,7 +146,7 @@
     runtimeInputs = [pkgs.mutagen];
     text = ''
       set -euo pipefail
-      ${mutagenDataEnv}
+      ${mutagenSshEnv}
 
       selector=${lib.escapeShellArg sessionSelector}
       exec mutagen sync list --label-selector "$selector" -l
@@ -293,7 +293,7 @@
     ];
     text = ''
       set -euo pipefail
-      ${mutagenDataEnv}
+      ${mutagenSshEnv}
 
       selector=${lib.escapeShellArg sessionSelector}
       mutagen sync terminate --label-selector "$selector" >/dev/null 2>&1 || true
