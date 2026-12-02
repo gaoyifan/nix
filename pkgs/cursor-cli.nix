@@ -6,17 +6,17 @@
       x86_64-linux = {
         os = "linux";
         arch = "x64";
-        hash = "sha256-xOtYgGshr/wOhPUlAfNCnFrMPH2TBygueSTxaXU5bLY=";
+        hash = "sha256-HIYncdnKjppBxoN/cvRC2CmjiDuXQyEAtGFepEle4KA=";
       };
       aarch64-linux = {
         os = "linux";
         arch = "arm64";
-        hash = "sha256-sOZ+XE0MPyGy05cb5e7Au0i474ux39QLiBYJiMMMS+E=";
+        hash = "sha256-Wx7G87NlP/ceaeStg1u+5E2sg57CKeYWDJdoe7s44v8=";
       };
       aarch64-darwin = {
         os = "darwin";
         arch = "arm64";
-        hash = "sha256-EMPsh4KSI4tB7YgwtXGypT4pnp7xS+gpfFiVSZa0/2o=";
+        hash = "sha256-a5a8VtJ2Umc0Yjl+F8l322VgQFZGwiYzXhwqTTaUz7k=";
       };
     }
     .${
@@ -26,7 +26,7 @@
 in
   stdenv.mkDerivation rec {
     pname = "cursor-cli";
-    version = "2026.12.01-2cce722";
+    version = "2026.12.02-5c6ebdc";
 
     src = fetchurl {
       url = "https://downloads.cursor.com/lab/${version}/${platform.os}/${platform.arch}/agent-cli-package.tar.gz";
