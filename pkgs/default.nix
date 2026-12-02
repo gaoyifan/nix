@@ -57,6 +57,9 @@ rec {
   nanopi-r4s-uboot = import ./nanopi-r4s-uboot.nix {inherit pkgs;};
   nanopi-r5c-uboot = import ./nanopi-r5c-uboot.nix {inherit pkgs;};
 }
+// pkgs.lib.optionalAttrs (pkgs.stdenv.hostPlatform.system == "aarch64-darwin") {
+  greenbubbles = import ./greenbubbles.nix {inherit pkgs;};
+}
 // pkgs.lib.optionalAttrs (pkgs.stdenv.hostPlatform.system == "x86_64-darwin") {
   icloud-photos-export-app = import ./icloud-photos-export-app.nix {inherit pkgs;};
   osxphotos = import ./osxphotos.nix {inherit inputs pkgs;};

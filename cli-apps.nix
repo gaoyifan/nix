@@ -52,6 +52,7 @@
       gh = {};
       go = from "go";
       gofmt = from "go";
+      greenbubbles = {};
       hexdump = {};
       hf = from ["python3Packages" "huggingface-hub"];
       iostat = from "sysstat";
