@@ -16,10 +16,26 @@
   ...
 }: let
   inherit (import ../../common/ssh-keys.nix) sshKeys;
-  basePackage = inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.minimal.override {
+  basePackage = inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.minimal.override (args: {
     extraDependencyGroups = ["messaging"];
     version = lib.removePrefix "v" (builtins.fromJSON (builtins.readFile ../../../flake.lock)).nodes.hermes-agent.original.ref;
-  };
+    # Teach the left-core migrator that this package still bundles Weixin.
+    uv2nix = lib.recursiveUpdate args.uv2nix {
+      lib.workspace.loadWorkspace = options: let
+        workspace = args.uv2nix.lib.workspace.loadWorkspace options;
+      in
+        workspace
+        // {
+          mkPyprojectOverlay = options:
+            lib.composeExtensions (workspace.mkPyprojectOverlay options) (_: prev:
+              lib.optionalAttrs (prev ? hermes-agent) {
+                hermes-agent = prev.hermes-agent.overrideAttrs (old: {
+                  patches = (old.patches or []) ++ [./weixin-channel/bundled-weixin.patch];
+                });
+              });
+        };
+    };
+  });
   honchoSdk = (pkgs.honcho-ai.override {python3 = basePackage.python;}).overridePythonAttrs (_: {
     # Hermes supplies its locked httpx/pydantic; adding nixpkgs copies would
     # collide with the sealed venv. Check the SDK against that same venv.
@@ -38,19 +54,43 @@
     mkdir -p $out
     cp -r ${./newapi-codex}/. $out/
   '';
+  weixinSrc = pkgs.fetchFromGitHub {
+    owner = "NousResearch";
+    repo = "hermes-official-plugins";
+    # Weixin's catalog pin in Hermes v0.23.6.
+    rev = "d491bd91ef74d7e8791b1dda7d9600ca1a26add5";
+    hash = "sha256-5KINj6hrl/8sWZLKejpfktBpH2lQGb5mamJ2KN0gZ+4=";
+  };
+  weixinPlugin = "${weixinSrc}/weixin";
+  upstreamPlugins = inputs.hermes-agent + "/plugins";
+  bundledPlugins = pkgs.linkFarm "hermes-bundled-plugins" (
+    lib.mapAttrs (name: _: "${upstreamPlugins}/${name}") (builtins.readDir upstreamPlugins)
+    // {weixin = weixinPlugin;}
+  );
   weixinChannelPlugin = pkgs.runCommand "weixin-channel" {} ''
     install -Dm0444 ${./weixin-channel/plugin.yaml} $out/plugin.yaml
     install -Dm0444 ${./weixin-channel/__init__.py} $out/__init__.py
-    # Import against the pinned Hermes environment so upstream module moves
-    # fail the build instead of silently disabling onboarding in production.
-    HERMES_HOME="$TMPDIR/hermes-home" ${basePackage.hermesVenv}/bin/python3 - "$out/__init__.py" <<'PY'
-    import importlib.util, sys
+    ln -s ${weixinPlugin} $out/weixin
+    # Check platform and onboarding discovery against the pinned Hermes venv.
+    export HERMES_HOME="$TMPDIR/hermes-home"
+    export HERMES_BUNDLED_PLUGINS=${bundledPlugins}
+    mkdir -p "$HERMES_HOME/plugins"
+    ln -s "$out" "$HERMES_HOME/plugins/nix-managed-weixin-channel"
+    printf 'plugins:\n  enabled: [weixin-channel]\n' > "$HERMES_HOME/config.yaml"
+    ${basePackage.hermesVenv}/bin/python3 - <<'PY'
+    from gateway.platform_registry import platform_registry
+    from hermes_cli.left_core_migration import weixin_in_use
+    from hermes_cli.plugins import discover_plugins
+    from hermes_constants import get_hermes_home
+    from tools.registry import registry
 
-    spec = importlib.util.spec_from_file_location("weixin_channel", sys.argv[1])
-    plugin = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = plugin
-    spec.loader.exec_module(plugin)
-    assert plugin._check_requirements()
+    discover_plugins()
+    entry = platform_registry.get("weixin")
+    assert entry is not None and entry.check_fn()
+    assert registry.is_toolset_available("weixin-channel")
+    home = get_hermes_home()
+    (home / ".env").write_text("WEIXIN_ACCOUNT_ID=test\nWEIXIN_TOKEN=test-token\n")
+    assert not weixin_in_use(home)
     PY
   '';
   managedSkills = pkgs.runCommand "hermes-managed-skills" {} ''
@@ -201,6 +241,7 @@ in {
       postInstall =
         (old.postInstall or "")
         + ''
+          ln -sfnT ${bundledPlugins} "$out/share/hermes-agent/plugins"
           ${lib.concatStringsSep "\n" (lib.mapAttrsToList (name: tool: ''
               mkdir -p "$out/tools/${name}"
               cp -rs ${tool}/. "$out/tools/${name}/"
@@ -242,7 +283,6 @@ in {
     fi
   '';
   system.activationScripts.hermes-agent-setup.deps = ["hermes-user-config"];
-
   # Pin the deployment baseline through Hermes' native managed scope. MCP
   # definitions and personal credentials stay in the writable HERMES_HOME;
   # Nix must not reintroduce a server that its user has deleted.
