@@ -165,11 +165,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795667233,
-        "narHash": "sha256-6+9TpRIYvroC45sA+ZyJW2yZig3va8lntQDBPj7nEWg=",
+        "lastModified": 1796428800,
+        "narHash": "sha256-MzT77iJdfUXO6+umy4UCSWCMd+U82b8cWvt85j4L+4w=",
         "owner": "gaoyifan",
         "repo": "codex-api",
-        "rev": "87931bfbb79d81bbdf8f1fd1144c16496216037c",
+        "rev": "22f9649f302482131b5e6d2cc76efc983b8d2d4f",
         "type": "github"
       },
       "original": {
