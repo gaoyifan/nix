@@ -1,4 +1,5 @@
 {
+  config,
   inputs,
   lib,
   overlay,
@@ -6,7 +7,16 @@
   ...
 }: let
   inherit (import ../../common/ssh-keys.nix) sshKeys;
+  mobileNixos = inputs.phoneputer.inputs.mobile-nixos;
+  kernel = config.mobile.boot.stage-1.kernel.pkgs.callPackage (mobileNixos + "/devices/families/sdm845-mainline/kernel") {};
 in {
+  # The upstream 720p ceiling works around undersized capture buffers.
+  disabledModules = [(mobileNixos + "/devices/oneplus-enchilada/video-codec.nix")];
+
+  mobile.boot.stage-1.kernel.package = lib.mkForce (kernel.overrideAttrs (old: {
+    patches = old.patches ++ [./venus-capture-buffers.patch ./venus-runtime-pm.patch];
+  }));
+
   zramSwap.enable = true;
 
   programs = {
