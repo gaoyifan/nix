@@ -16,6 +16,11 @@ in {
       owner = cfg.user;
       group = cfg.group;
     };
+    age.secrets.somo-minisforum-codex-api-somoai-auth = {
+      file = config.services.secrets.filesDir + "/nixos/somo-minisforum/codex-api-somoai-auth.age";
+      owner = cfg.user;
+      group = cfg.group;
+    };
 
     services.acmeCertificates.restartServices = ["tailscale-serve"];
     services.tailscale.serve = {
@@ -33,7 +38,10 @@ in {
       weeklyLimitOverrides = weeklyLimitOverrides;
       settings = {
         server.listen = "0.0.0.0:${port}";
-        upstream.accounts.default = config.age.secrets.somo-minisforum-codex-api-auth.path;
+        upstream.accounts = {
+          default = config.age.secrets.somo-minisforum-codex-api-auth.path;
+          somoai = config.age.secrets.somo-minisforum-codex-api-somoai-auth.path;
+        };
         model_prices = {
           "gpt-6-astra".max_reasoning_effort = "medium";
           "gpt-5.6-sol".max_reasoning_effort = "high";
