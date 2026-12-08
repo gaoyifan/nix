@@ -20,7 +20,7 @@ in {
       settings = {
         server.listen = "0.0.0.0:3003";
         state.path = "${stateDirectory}/state.sqlite3";
-        upstream.auth_file = config.age.secrets.el2-codex-api-auth.path;
+        upstream.accounts.default = config.age.secrets.el2-codex-api-auth.path;
       };
     };
 

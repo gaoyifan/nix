@@ -33,7 +33,7 @@ in {
       weeklyLimitOverrides = weeklyLimitOverrides;
       settings = {
         server.listen = "0.0.0.0:${port}";
-        upstream.auth_file = config.age.secrets.somo-minisforum-codex-api-auth.path;
+        upstream.accounts.default = config.age.secrets.somo-minisforum-codex-api-auth.path;
         model_prices = {
           "gpt-6-astra".max_reasoning_effort = "medium";
           "gpt-5.6-sol".max_reasoning_effort = "high";
