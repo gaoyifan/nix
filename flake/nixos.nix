@@ -140,12 +140,19 @@
         }).config.system.build.diskoImages
     else throw "mkNixosDiskImage requires exactly one disko disk for ${host.config.networking.hostName}";
 in {
-  nixosConfigurations = nixpkgs.lib.mapAttrs (_: host:
-    host
+  nixosConfigurations =
+    nixpkgs.lib.mapAttrs (_: host:
+      host
+      // {
+        diskImage = mkNixosDiskImage {inherit host;};
+      })
+    configs
     // {
-      diskImage = mkNixosDiskImage {inherit host;};
-    })
-  configs;
+      phoneputer = inputs.phoneputer.nixosConfigurations.phoneputer-native.extendModules {
+        specialArgs = {inherit inputs overlay;};
+        modules = [../nixos/hosts/phoneputer];
+      };
+    };
   lib = {
     inherit mkNixosDiskImage;
     nylonManifest = nylonTopology.manifest;

@@ -181,6 +181,9 @@
       inputs.nixos-unstable.follows = "nixpkgs";
     };
 
+    # Phoneputer uses its own nixpkgs and hardware dependencies.
+    phoneputer.url = "github:mwlaboratories/phoneputer";
+
     agenix = {
       url = "github:ryantm/agenix";
       inputs.nixpkgs.follows = "nixpkgs";
