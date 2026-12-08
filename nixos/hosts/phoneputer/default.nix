@@ -10,6 +10,7 @@
   mobileNixos = inputs.phoneputer.inputs.mobile-nixos;
   kernel = config.mobile.boot.stage-1.kernel.pkgs.callPackage (mobileNixos + "/devices/families/sdm845-mainline/kernel") {};
 in {
+  imports = [./selkies.nix];
   # The upstream 720p ceiling works around undersized capture buffers.
   disabledModules = [(mobileNixos + "/devices/oneplus-enchilada/video-codec.nix")];
 
