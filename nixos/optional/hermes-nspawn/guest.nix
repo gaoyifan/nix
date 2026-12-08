@@ -19,10 +19,14 @@
   basePackage = inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.minimal.override (args: {
     extraDependencyGroups = ["messaging"];
     version = lib.removePrefix "v" (builtins.fromJSON (builtins.readFile ../../../flake.lock)).nodes.hermes-agent.original.ref;
-    # Teach the left-core migrator that this package still bundles Weixin.
     uv2nix = lib.recursiveUpdate args.uv2nix {
-      lib.workspace.loadWorkspace = options: let
-        workspace = args.uv2nix.lib.workspace.loadWorkspace options;
+      lib.workspace.loadWorkspace = workspaceArgs: let
+        inherit (workspaceArgs) workspaceRoot;
+        # The filtered source is unavailable during read-only flake checks.
+        workspace = args.uv2nix.lib.workspace.loadWorkspace (workspaceArgs
+          // {
+            workspaceRoot = workspaceRoot.origSrc or workspaceRoot;
+          });
       in
         workspace
         // {
@@ -30,6 +34,8 @@
             lib.composeExtensions (workspace.mkPyprojectOverlay options) (_: prev:
               lib.optionalAttrs (prev ? hermes-agent) {
                 hermes-agent = prev.hermes-agent.overrideAttrs (old: {
+                  src = workspaceRoot;
+                  # Teach the left-core migrator that this package still bundles Weixin.
                   patches = (old.patches or []) ++ [./weixin-channel/bundled-weixin.patch];
                 });
               });
