@@ -46,6 +46,7 @@ in {
 
   programs = {
     nh.flake = lib.mkForce "/home/nix/nix";
+    nixvim.plugins.lazygit.enable = lib.mkForce false;
     zsh.enable = true;
   };
 
@@ -78,6 +79,11 @@ in {
 
   home-manager = {
     extraSpecialArgs = {inherit inputs;};
+    users.nix = {
+      home.packages = lib.mkForce [];
+      programs.brave.enable = lib.mkForce false;
+      programs.ghostty.enable = lib.mkForce false;
+    };
     users.yifan = {
       imports = [../../../home-manager];
       _module.args.pkgs = lib.mkForce (pkgs.extend overlay);
