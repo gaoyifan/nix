@@ -16,7 +16,10 @@
 
     nativeBuildInputs = [
       installShellFiles
+      pkgs.pkg-config
     ];
+
+    buildInputs = [pkgs.oniguruma];
 
     checkFlags = [
       "--skip=stdin_svg_output_is_image"
