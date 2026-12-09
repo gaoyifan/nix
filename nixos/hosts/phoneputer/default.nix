@@ -9,14 +9,38 @@
   inherit (import ../../common/ssh-keys.nix) sshKeys;
   mobileNixos = inputs.phoneputer.inputs.mobile-nixos;
   kernel = config.mobile.boot.stage-1.kernel.pkgs.callPackage (mobileNixos + "/devices/families/sdm845-mainline/kernel") {};
+  rootfs = config.mobile.generatedFilesystems.rootfs;
+  compression = "zstd:3";
 in {
   imports = [./selkies.nix];
   # The upstream 720p ceiling works around undersized capture buffers.
   disabledModules = [(mobileNixos + "/devices/oneplus-enchilada/video-codec.nix")];
 
-  mobile.boot.stage-1.kernel.package = lib.mkForce (kernel.overrideAttrs (old: {
-    patches = old.patches ++ [./venus-capture-buffers.patch ./venus-runtime-pm.patch];
-  }));
+  mobile.boot.stage-1.kernel = {
+    package = lib.mkForce (kernel.overrideAttrs (old: {
+      patches = old.patches ++ [./venus-capture-buffers.patch ./venus-runtime-pm.patch];
+    }));
+    modular = true;
+    modules = ["btrfs"];
+  };
+
+  mobile.generatedFilesystems.rootfs = lib.mkDefault {
+    filesystem = lib.mkForce "btrfs";
+    nativeBuildInputs = [pkgs.buildPackages.util-linux];
+    buildPhases.copyPhase = lib.mkForce ''
+      # mkfs.btrfs copies ownership from the staging tree.
+      unshare --map-root-user mkfs.btrfs --rootdir . --compress ${compression} --shrink \
+        --label ${lib.escapeShellArg rootfs.label} "$img"
+    '';
+  };
+
+  boot.growPartition = false;
+  fileSystems."/" = {
+    device = "/dev/disk/by-label/${rootfs.label}";
+    fsType = rootfs.filesystem;
+    # The Android userdata partition already fills the disk. Grow Btrfs after mounting it.
+    options = ["compress=${compression}" "x-systemd.growfs"];
+  };
 
   zramSwap.enable = true;
 
