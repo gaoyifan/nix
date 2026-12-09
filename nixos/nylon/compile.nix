@@ -464,19 +464,13 @@
       text = centralText;
       sha256 = builtins.hashString "sha256" centralText;
     };
-    selectors = filter (name: normalizedManaged.${name}.selector.enable) managedNames;
-    selectorProjections = listToAttrs (map (name: {
-        inherit name;
-        value = selectorProjection normalizedManaged.${name} catalog;
-      })
-      selectors);
+    projections = mapAttrs (_: peer: selectorProjection peer catalog) peers;
+    selectorProjections = lib.filterAttrs (_: projection: projection.enable) projections;
+    selectors = attrNames selectorProjections;
     perHost =
-      mapAttrs (_: peer: let
+      mapAttrs (name: peer: let
         nodeValue = publicNodeValue peer;
-        projection =
-          if hasAttr peer.id selectorProjections
-          then selectorProjections.${peer.id}
-          else selectorProjection peer catalog;
+        projection = projections.${name};
       in {
         central = {inherit (central) text;};
         publicNode = {
@@ -494,7 +488,7 @@
           inherit (projection) enable ownedTables routes rules wlt;
         };
       })
-      normalizedManaged;
+      peers;
     dns = dnsFor peers;
     manifestValue = {
       schemaVersion = 1;
