@@ -8,7 +8,7 @@
   deployableHosts,
 }: let
   inherit (builtins) attrNames attrValues concatMap concatStringsSep elem filter foldl' hasAttr length listToAttrs map mapAttrs;
-  inherit (lib) allUnique count mod optional unique;
+  inherit (lib) allUnique count mod optional optionalString unique;
 
   compilerError = message: throw "Nylon topology compiler: ${message}";
   ensure = condition: message:
@@ -216,30 +216,15 @@
       || (left.numericId == right.numericId && left.label == right.label && left.name < right.name))
     (concatMap (nodeName: attrValues peers.${nodeName}.exits) (attrNames peers));
 
-  hexDigits = "0123456789abcdef";
-  toHex = value:
-    if value < 16
-    then builtins.substring value 1 hexDigits
-    else "${toHex (builtins.div value 16)}${builtins.substring (mod value 16) 1 hexDigits}";
-  padHex = width: value: let
-    rendered = toHex value;
-    missing = width - builtins.stringLength rendered;
-  in
-    concatStringsSep "" (builtins.genList (_: "0") (
-      if missing > 0
-      then missing
-      else 0
-    ))
-    + rendered;
   allocateExit = exit: let
     index = mod exit.label 10;
-    mark = builtins.div exit.numericId 10 * 256 + mod exit.numericId 10 * 16 + index;
+    markHex = "0x${toString exit.numericId}${toString index}";
     nameBase = "${replace [","] [" "] exit.presentation.location} | ${exit.presentation.operator}";
   in
     exit
     // {
-      inherit mark nameBase;
-      markHex = "0x${padHex 3 mark}";
+      inherit markHex nameBase;
+      mark = lib.fromHexString markHex;
       table = 5000 + exit.numericId * 10 + index;
       mplsSelector = "${toString exit.numericId}/${toString exit.label}";
       signature = "${exit.presentation.operator}|${exit.presentation.location}";
@@ -363,16 +348,7 @@
     outlets;
     familyOutlets = family: filter (outlet: outlet.families.${family}) ordered;
     renderMap = shift: values:
-      concatStringsSep "" (map (outlet: "${quote outlet.displayName} = 0x${padHex (
-          if shift
-          then 6
-          else 3
-        ) (
-          if shift
-          then outlet.mark * 4096
-          else outlet.mark
-        )}\n")
-      values);
+      concatStringsSep "" (map (outlet: "${quote outlet.displayName} = ${outlet.markHex}${optionalString shift "000"}\n") values);
   in
     "[[outlet_groups]]\n"
     + "title = \"国内出口\"\n"
