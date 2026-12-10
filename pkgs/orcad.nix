@@ -7,18 +7,18 @@
   assets = {
     x86_64-linux = {
       arch = "x64";
-      hash = "sha256-enTfreG/ptSm/SvXs9eiV//S4YqrO/CCgkyMKV6cMDE=";
+      hash = "sha256-XOmqr2UNqdn8YoZrQWERv2UDSKVjq4zRqjMhQJ4snd8=";
     };
     aarch64-linux = {
       arch = "arm64";
-      hash = "sha256-ghkCzrQSY/ZyjjipzT5rtJGKYXTUwCCFlKDhKBbm1JA=";
+      hash = "sha256-d6Lya1JPiIeRyNGwsIbQPZl4ZJc373C30hftCgYdj8w=";
     };
   };
   asset = assets.${stdenv.hostPlatform.system};
 in
   stdenv.mkDerivation (finalAttrs: {
     pname = "orcad";
-    version = "1.4.301";
+    version = "1.4.302";
     src = fetchurl {
       url = "https://github.com/stablyai/orca/releases/download/v${finalAttrs.version}/orca-server-linux-${asset.arch}.tar.gz";
       inherit (asset) hash;
