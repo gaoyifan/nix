@@ -147,10 +147,13 @@ in {
         diskImage = mkNixosDiskImage {inherit host;};
       })
     configs
-    // {
+    // rec {
       phoneputer = inputs.phoneputer.nixosConfigurations.phoneputer-native.extendModules {
         specialArgs = {inherit inputs overlay;};
         modules = [../nixos/hosts/phoneputer];
+      };
+      phoneputer-2 = phoneputer.extendModules {
+        modules = [({lib, ...}: {networking.hostName = lib.mkForce "phoneputer-2";})];
       };
     };
   lib = {

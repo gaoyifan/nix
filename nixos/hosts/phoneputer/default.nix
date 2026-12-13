@@ -35,6 +35,16 @@ in {
   mobile.generatedFilesystems.rootfs = lib.mkDefault {
     filesystem = lib.mkForce "btrfs";
     nativeBuildInputs = [pkgs.buildPackages.util-linux];
+    # Keep Home Manager's out-of-store symlinks in the image, even before sync.
+    populateCommands = lib.mkForce (let
+      closure = pkgs.buildPackages.closureInfo {rootPaths = [config.system.build.toplevel];};
+    in ''
+      mkdir -p nix/store
+      while IFS= read -r path; do
+        cp -a "$path" nix/store/
+      done < ${closure}/store-paths
+      cp ${closure}/registration nix-path-registration
+    '');
     buildPhases.copyPhase = lib.mkForce ''
       # mkfs.btrfs copies ownership from the staging tree.
       unshare --map-root-user mkfs.btrfs --rootdir . --compress ${compression} --shrink \
@@ -52,6 +62,19 @@ in {
 
   zramSwap.enable = true;
 
+  services.tailscale = {
+    enable = true;
+    openFirewall = true;
+    disableTaildrop = true;
+    disableUpstreamLogging = true;
+    # The LAN also uses CGNAT addresses. Keep its traffic in the NixOS firewall.
+    extraSetFlags = [
+      "--accept-dns=false"
+      "--accept-routes=false"
+      "--netfilter-mode=off"
+    ];
+  };
+
   programs = {
     nh.flake = lib.mkForce "/home/nix/nix";
     nixvim.plugins.lazygit.enable = lib.mkForce false;
@@ -68,10 +91,7 @@ in {
     };
   };
 
-  services.displayManager.autoLogin = {
-    enable = true;
-    user = "nix";
-  };
+  services.displayManager.autoLogin.user = "nix";
 
   security.sudo.extraRules = [
     {
@@ -86,7 +106,10 @@ in {
   ];
 
   home-manager = {
-    extraSpecialArgs = {inherit inputs;};
+    extraSpecialArgs = {
+      inherit inputs;
+      includeRepoSecrets = false;
+    };
     users.nix = {
       home.packages = lib.mkForce [];
       programs.brave.enable = lib.mkForce false;

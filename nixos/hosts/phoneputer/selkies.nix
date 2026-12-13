@@ -1,5 +1,6 @@
 {...}: {
   networking.firewall.interfaces.wlan0.allowedTCPPorts = [8080];
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [8080];
 
   services.udev.extraRules = ''
     SUBSYSTEM=="video4linux", ATTR{name}=="qcom-venus-encoder", OWNER="yifan"
