@@ -4,39 +4,46 @@
   pkgs,
   ...
 }: let
-  hostPkgs = pkgs;
+  phoneHeadscale = import ../../../optional/phone-headscale.nix;
   chinanetMark = toString config.networking.homeRouter.wans.chinanet.routingTable;
 
   headscaleRouters = {
     auramont = {
-      containerName = "hs-router-auramont";
       syncZone = "kxing.gaof.net.";
       hostname = "el2-headscale-router";
       loginServer = "https://headscale.auramont.cn";
       ipv4Route = "100.124.0.0/16";
       ipv6Route = "fd7a:115c:a1e0:124::/64";
-      hostTransitIpv4 = "10.255.124.1";
-      containerTransitIpv4 = "10.255.124.2";
-      hostTransitIpv6 = "fd00:124::1";
-      containerTransitIpv6 = "fd00:124::2";
+      hostAddress = "10.255.124.1";
+      localAddress = "10.255.124.2";
+      hostAddress6 = "fd00:124::1";
+      localAddress6 = "fd00:124::2";
       port = 41641;
       authKeySecret = "headscale-router-auth-key";
-      caCertificate = null;
     };
     library = {
-      containerName = "hs-router-library";
       syncZone = "lib.gaof.net.";
       hostname = "el2-gateway-headscale-router";
       loginServer = "https://gw-hs.lib.ustc.edu.cn";
       ipv4Route = "100.64.74.0/24";
       ipv6Route = "fd7a:115c:a1e0:6474::/64";
-      hostTransitIpv4 = "10.255.74.1";
-      containerTransitIpv4 = "10.255.74.2";
-      hostTransitIpv6 = "fd00:6474::1";
-      containerTransitIpv6 = "fd00:6474::2";
+      hostAddress = "10.255.74.1";
+      localAddress = "10.255.74.2";
+      hostAddress6 = "fd00:6474::1";
+      localAddress6 = "fd00:6474::2";
       port = 41642;
-      authKeySecret = null;
       caCertificate = ../gateway-headscale-ca.crt;
+    };
+    phones = {
+      hostname = "el2-phones-headscale-router";
+      loginServer = "https://${phoneHeadscale.domain}";
+      inherit (phoneHeadscale) ipv4Route ipv6Route;
+      hostAddress = "10.255.123.1";
+      localAddress = "10.255.123.2";
+      hostAddress6 = "fd00:123::1";
+      localAddress6 = "fd00:123::2";
+      port = 41643;
+      egressMark = config.networking.homeRouter.wgIplc.mark;
     };
   };
 
@@ -59,10 +66,11 @@
     ++ lib.concatMap (router: [router.ipv4Route router.ipv6Route]) (lib.attrValues headscaleRouters);
 
   mkHeadscaleRouter = name: router: let
-    authKeyPath = "/run/agenix/${router.authKeySecret}";
+    containerName = "hs-router-${name}";
+    hasAuthKey = router ? authKeySecret;
     containerAuthKeyPath = "/run/${router.authKeySecret}";
-    hostTailscaleRuntimeDirectory = "/run/${router.containerName}-tailscale";
-    hostVethName = "ve-${router.containerName}";
+    hostTailscaleRuntimeDirectory = "/run/${containerName}-tailscale";
+    hostVethName = "ve-${containerName}";
     # nspawn shortens long veth names to the first 11 characters plus a hash.
     # networkd resolves the full alternative name, while nftables needs the
     # shortened primary-name pattern.
@@ -76,25 +84,22 @@
       "--snat-subnet-routes=false"
     ];
   in {
-    services.authoritativeNs.tailscaleSyncers.${name} = {
+    services.authoritativeNs.tailscaleSyncers.${name} = lib.mkIf (router ? syncZone) {
       zone = router.syncZone;
       socketPath = "${hostTailscaleRuntimeDirectory}/tailscaled.sock";
-      sourceUnit = "container@${router.containerName}.service";
+      sourceUnit = "container@${containerName}.service";
     };
 
-    age.secrets = lib.optionalAttrs (router.authKeySecret != null) {
+    age.secrets = lib.optionalAttrs hasAuthKey {
       ${router.authKeySecret} = lib.mkIf config.services.secrets.hasRealFiles {
         file = config.services.secrets.filesDir + "/nixos/el2/${router.authKeySecret}.age";
       };
     };
 
-    containers.${router.containerName} = {
+    containers.${containerName} = {
       autoStart = true;
       privateNetwork = true;
-      hostAddress = router.hostTransitIpv4;
-      localAddress = router.containerTransitIpv4;
-      hostAddress6 = router.hostTransitIpv6;
-      localAddress6 = router.containerTransitIpv6;
+      inherit (router) hostAddress localAddress hostAddress6 localAddress6;
       forwardPorts = [
         {
           protocol = "udp";
@@ -115,15 +120,13 @@
             isReadOnly = false;
           };
         }
-        // lib.optionalAttrs (router.authKeySecret != null) {
-          ${containerAuthKeyPath} = {
-            hostPath = authKeyPath;
-          };
+        // lib.optionalAttrs hasAuthKey {
+          ${containerAuthKeyPath}.hostPath = "/run/agenix/${router.authKeySecret}";
         };
       config = {...}: {
-        nixpkgs.pkgs = hostPkgs;
+        nixpkgs.pkgs = pkgs;
 
-        security.pki.certificateFiles = lib.optional (router.caCertificate != null) router.caCertificate;
+        security.pki.certificateFiles = lib.optional (router ? caCertificate) router.caCertificate;
 
         networking = {
           useNetworkd = true;
@@ -155,13 +158,13 @@
               {
                 address = "0.0.0.0";
                 prefixLength = 0;
-                via = router.hostTransitIpv4;
+                via = router.hostAddress;
                 options.onlink = "";
               }
             ];
             ipv6.routes = [
               {
-                address = router.hostTransitIpv6;
+                address = router.hostAddress6;
                 prefixLength = 128;
               }
             ];
@@ -170,24 +173,15 @@
 
         # Terminate unassigned addresses locally. Tailscale's more-specific
         # peer routes in table 52 still take precedence for active peers.
-        systemd.network.networks."40-eth0".routes = [
-          {
-            Destination = router.ipv4Route;
-            Type = "blackhole";
-          }
-          {
-            Destination = router.ipv6Route;
-            Type = "blackhole";
-          }
-        ];
+        systemd.network.networks."40-eth0".routes = map (destination: {
+          Destination = destination;
+          Type = "blackhole";
+        }) [router.ipv4Route router.ipv6Route];
 
         services.tailscale = {
           enable = true;
           port = router.port;
-          authKeyFile =
-            if router.authKeySecret == null
-            then null
-            else containerAuthKeyPath;
+          authKeyFile = lib.mkIf hasAuthKey containerAuthKeyPath;
           useRoutingFeatures = "server";
           extraUpFlags = ["--login-server=${router.loginServer}"] ++ setFlags;
           extraSetFlags = setFlags;
@@ -199,33 +193,33 @@
 
     # networkd owns the host end of the veth, so the generated container
     # post-start commands must not add the same addresses and routes again.
-    systemd.services."container@${router.containerName}".postStart = lib.mkForce "";
+    systemd.services."container@${containerName}".postStart = lib.mkForce "";
 
     systemd.tmpfiles.rules = ["d ${hostTailscaleRuntimeDirectory} 0755 root root -"];
 
-    systemd.network.networks."05-${router.containerName}" = {
+    systemd.network.networks."05-${containerName}" = {
       matchConfig.Name = hostVethName;
       address = [
-        "${router.hostTransitIpv4}/32"
-        "${router.hostTransitIpv6}/128"
+        "${router.hostAddress}/32"
+        "${router.hostAddress6}/128"
       ];
       routes = [
         {
-          Destination = "${router.containerTransitIpv4}/32";
+          Destination = "${router.localAddress}/32";
           Scope = "link";
         }
         {
           Destination = router.ipv4Route;
-          Gateway = router.containerTransitIpv4;
+          Gateway = router.localAddress;
           GatewayOnLink = true;
         }
         {
-          Destination = "${router.containerTransitIpv6}/128";
+          Destination = "${router.localAddress6}/128";
           Scope = "link";
         }
         {
           Destination = router.ipv6Route;
-          Gateway = router.containerTransitIpv6;
+          Gateway = router.localAddress6;
           GatewayOnLink = true;
         }
       ];
@@ -241,15 +235,15 @@
     # The router daemon needs Internet access to reach its control plane.
     # Packets received from Headscale peers do not match these source addresses.
     networking.edgeFirewall.extraForwardRules = [
-      ''iifname "${hostVethPattern}" ip saddr ${router.containerTransitIpv4} accept''
+      ''iifname "${hostVethPattern}" ip saddr ${router.localAddress} accept''
     ];
 
-    networking.nftables.tables."${router.containerName}-egress" = {
+    networking.nftables.tables."${containerName}-egress" = {
       family = "inet";
       content = ''
         chain prerouting {
           type filter hook prerouting priority mangle;
-          iifname "${hostVethPattern}" ip saddr ${router.containerTransitIpv4} meta mark set ${chinanetMark}
+          iifname "${hostVethPattern}" ip saddr ${router.localAddress} meta mark set ${router.egressMark or chinanetMark}
         }
 
         chain postrouting {

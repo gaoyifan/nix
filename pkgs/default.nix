@@ -38,6 +38,7 @@ rec {
   honcho-plugin = import ./honcho-plugin.nix {inherit pkgs;};
 }
 // pkgs.lib.optionalAttrs pkgs.stdenv.isLinux {
+  headscale-release = pkgs.callPackage ./headscale-release.nix {};
   orcad = pkgs.callPackage ./orcad.nix {};
   x11vnc-utf8 = import ./x11vnc-utf8.nix {inherit pkgs;};
   bitmagnet = import ./bitmagnet.nix {inherit pkgs;};
