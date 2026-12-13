@@ -193,6 +193,18 @@ in {
       set -g set-titles-string "(T) #{pane_title}"
       set -g window-status-format "#[fg=white,bold]#I.#[default]#{=16:pane_title}#F"
       set -g window-status-current-format "#[fg=white,bold]#I.#[default,bg=white]#{=16:pane_title}#[default]#F"
+
+      # iTerm2 requests capture-pane -P for each pane it restores. Report the
+      # server host only for local shells and Codex, leaving nested SSH alone.
+      %if "#{==:#{b:socket_path},lazyssh}"
+        set-hook -g after-capture-pane {
+          if-shell -F '#{&&:#{client_control_mode},#{hook_flag_P}}' {
+            if-shell -F '#{m/r:^(zsh|codex)$,#{pane_current_command}}' {
+              run-shell -b 'printf "\033]1337;RemoteHost=%s@%s\007" #{q:user} #{q:host} > #{q:pane_tty}'
+            }
+          }
+        }
+      %endif
     '';
   };
 
