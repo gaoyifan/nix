@@ -267,15 +267,19 @@ in {
       if [[ ":$PATH:" != *":${config.home.homeDirectory}/${dynamicCli.relBinDir}:"* ]]; then
         export PATH="''${PATH:+$PATH:}${config.home.homeDirectory}/${dynamicCli.relBinDir}"
       fi
+
+      ${lib.optionalString isDarwin ''
+        # iTerm2 looks up the upload agent with zsh -c, which skips .zprofile.
+        case "''${SSH_AUTH_SOCK:-}" in
+          /private/tmp/com.apple.launchd.*/Listeners|/var/run/com.apple.launchd.*/Listeners)
+            export SSH_AUTH_SOCK="$HOME/.ssh/agent.sock"
+            ;;
+        esac
+      ''}
     '';
 
     profileExtra = ''
-      # Prefer the 1Password SSH agent over macOS's transient launchd socket.
-      case "''${SSH_AUTH_SOCK:-}" in
-        ""|/private/tmp/com.apple.launchd.*/Listeners|/var/run/com.apple.launchd.*/Listeners)
-          export SSH_AUTH_SOCK="$HOME/.ssh/agent.sock"
-          ;;
-      esac
+      export SSH_AUTH_SOCK="''${SSH_AUTH_SOCK:-$HOME/.ssh/agent.sock}"
     '';
 
     initContent = pkgs.lib.mkMerge [
