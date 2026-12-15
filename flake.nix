@@ -194,7 +194,7 @@
 
     hermes-agent = {
       # Hermes runtime patches depend on its own locked nixpkgs toolchain.
-      url = "github:NousResearch/hermes-agent/v1.0.3";
+      url = "github:NousResearch/hermes-agent/v1.0.4";
     };
 
     lark-cli-src = {
