@@ -69,6 +69,56 @@ let
         }
       );
   };
+  sasTable = id: title: name: let
+    series = ''${name}{job="node",device=~"$device"}'';
+    column = refId: expr: {
+      inherit refId;
+      query = {
+        format = "table";
+        expr = "sum by (device) (${expr})";
+      };
+    };
+  in {
+    inherit id title;
+    type = "table";
+    queries = [
+      (column "A" series)
+      (column "B" "round(increase(${series}[24h]))")
+      (column "C" "round(increase(${series}[7d]))")
+    ];
+    transformations = [
+      {
+        kind = "Transformation";
+        group = "joinByField";
+        spec.options = {
+          byField = "device";
+          mode = "outerTabular";
+        };
+      }
+      {
+        kind = "Transformation";
+        group = "filterFieldsByName";
+        spec.options.include.pattern = "^(device|Value #[A-C])$";
+      }
+      {
+        kind = "Transformation";
+        group = "organize";
+        spec.options.renameByName = {
+          device = "Device";
+          "Value #A" = "Total";
+          "Value #B" = "+24h";
+          "Value #C" = "+7d";
+        };
+      }
+    ];
+    fieldDefaults.decimals = 0;
+    options.cellHeight = "sm";
+    overrides = [
+      (override "Device" {"custom.width" = 240;})
+      (override "+24h" (errorThresholds // {"custom.cellOptions".type = "color-text";}))
+      (override "+7d" (errorThresholds // {"custom.cellOptions".type = "color-text";}))
+    ];
+  };
   unknownMapping = {
     type = "special";
     options = {
@@ -298,6 +348,17 @@ in {
       queries = [(query "A" (metric "smartctl_device_num_err_log_entries") "{{device}}")];
       fieldDefaults.decimals = 0;
     }
+    (sasTable 16 "SAS Non-medium Errors" "sas_non_medium_errors_total")
+    (sasTable 17 "SAS Invalid DWORDs" "sas_invalid_dwords_total")
+    (sasTable 18 "SAS Running Disparity Errors" "sas_running_disparity_errors_total")
+    (sasTable 19 "SAS DWORD Synchronization Losses" "sas_dword_sync_losses_total")
+    (sasTable 20 "SAS PHY Reset Problems" "sas_phy_reset_problems_total")
+    {
+      id = 21;
+      title = "SAS Non-medium Errors Over Time";
+      queries = [(query "A" ''sas_non_medium_errors_total{job="node",device=~"$device"}'' "{{device}}")];
+      fieldDefaults.decimals = 0;
+    }
   ];
   rows = [
     {
@@ -318,6 +379,13 @@ in {
       maxColumnCount = 2;
       panels = [4 8 9 10];
       rowHeightMode = "standard";
+    }
+    {
+      title = "SAS disk and link errors";
+      columnWidth = 560;
+      maxColumnCount = 2;
+      panels = [16 21 17 18 19 20];
+      rowHeight = 400;
     }
     {
       title = "NVMe";
