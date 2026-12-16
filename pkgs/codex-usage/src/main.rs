@@ -16,7 +16,7 @@ use rayon::prelude::*;
 use serde_json::Value;
 use walkdir::WalkDir;
 
-const PRICE_DATE: &str = "2026-11-24";
+const PRICE_DATE: &str = "2026-12-16";
 const FAST_MULTIPLIER: f64 = 2.5;
 const GPT_6_2_ULTRAFAST_PROMO_END: NaiveDate = NaiveDate::from_ymd_opt(2027, 3, 1).unwrap();
 const INJECTED_PROMPT_PREFIXES: [&str; 3] = [
@@ -298,9 +298,11 @@ fn request_cost(
     timestamp: DateTime<Utc>,
 ) -> Option<f64> {
     let model = model?;
+    // Use short-context rates regardless of input length.
     let (input_price, cached_price, output_price, fast_multiplier) = match model {
-        "gpt-6.2-astra" => (8.0, 0.4, 40.0, 2.0),
+        "gpt-6.3-astra" | "gpt-6.2-astra" => (8.0, 0.4, 40.0, 2.0),
         "gpt-6.2-sol" => (2.0, 0.1, 10.0, 2.0),
+        "gpt-6.1-terra" => (1.0, 0.05, 5.0, 2.0),
         "gpt-6.1-sol" => (2.0, 0.1, 10.0, 2.0),
         "gpt-6-astra" => (10.0, 1.0, 50.0, FAST_MULTIPLIER),
         "gpt-6-sol" => (2.0, 0.2, 10.0, 2.0),
@@ -777,7 +779,7 @@ fn print_report(
         eprintln!("Warning: USD total excludes unpriced models: {models}");
     }
     println!(
-        "USD uses official prices as of {PRICE_DATE}; it is a token-price equivalent, not the subscription bill."
+        "USD estimates use short-context prices as of {PRICE_DATE}. Subscription charges may differ."
     );
     print_top_sessions(result, top_sessions);
 }
@@ -1046,6 +1048,14 @@ mod tests {
         );
         assert_eq!(request_cost(Some("unknown"), None, standard), None);
         assert_eq!(
+            request_cost(Some("gpt-6.3-astra"), None, standard),
+            Some(0.001048)
+        );
+        assert_eq!(
+            request_cost(Some("gpt-6.1-terra"), None, standard),
+            Some(0.000131)
+        );
+        assert_eq!(
             request_cost(Some("gpt-6.1-sol"), None, standard),
             Some(0.000262)
         );
@@ -1061,6 +1071,14 @@ mod tests {
             Some(1.25)
         );
         assert_eq!(request_cost(Some("gpt-6-astra"), None, large), Some(1.25));
+        assert_eq!(
+            request_cost(Some("gpt-6.3-astra"), Some("priority"), large),
+            Some(1.84)
+        );
+        assert_eq!(
+            request_cost(Some("gpt-6.1-terra"), Some("fast"), large),
+            Some(0.23)
+        );
         assert_eq!(
             request_cost(Some("gpt-6-astra"), Some("priority"), large),
             Some(3.125)
