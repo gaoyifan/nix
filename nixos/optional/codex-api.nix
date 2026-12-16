@@ -40,6 +40,13 @@ in {
     (lib.mkIf cfg.enable {
       services.codex-api.settings = {
         fallback_model = "gpt-6.1-terra";
+        # Standard short-context rates until the relay includes this model by default.
+        # https://developers.openai.com/api/docs/models/gpt-6.3-astra
+        model_prices."gpt-6.3-astra" = {
+          input_usd_per_million = "8.00";
+          cached_input_usd_per_million = "0.40";
+          output_usd_per_million = "40.00";
+        };
         upstream.supports_websockets = true;
         server.enable_websockets = true;
         state = {
