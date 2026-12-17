@@ -96,6 +96,12 @@ in {
     dynamicCli.wrapperFiles
     // lib.optionalAttrs config.services.mutagen.dotfileSync.enable codexHomeWrappers;
 
+  home.activation.codexComputerUse = lib.mkIf config.services.mutagen.dotfileSync.enable (
+    lib.hm.dag.entryAfter ["linkGeneration" "mutagenDotfileSync"] ''
+      run ${pkgs.python3.interpreter} ${./codex-desktop.py} "$HOME/.syncd-dotfiles/.codex"
+    ''
+  );
+
   programs.powerline-go.enable = true;
 
   programs.atuin = {
