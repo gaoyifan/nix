@@ -54,13 +54,13 @@ rec {
   tcp-transparent-repeater = import ./tcp-transparent-repeater.nix {inherit pkgs;};
   znapzend = import ./znapzend.nix {inherit pkgs;};
 }
+// pkgs.lib.optionalAttrs (builtins.elem pkgs.stdenv.hostPlatform.system ["x86_64-linux" "aarch64-darwin"]) {
+  greenbubbles = import ./greenbubbles.nix {inherit pkgs;};
+}
 // pkgs.lib.optionalAttrs (pkgs.stdenv.hostPlatform.system == "aarch64-linux") {
   nanopi-r4s-uboot = import ./nanopi-r4s-uboot.nix {inherit pkgs;};
   nanopi-r5c-uboot = import ./nanopi-r5c-uboot.nix {inherit pkgs;};
   selkies-venus = import ./selkies-venus.nix {inherit pkgs;};
-}
-// pkgs.lib.optionalAttrs (pkgs.stdenv.hostPlatform.system == "aarch64-darwin") {
-  greenbubbles = import ./greenbubbles.nix {inherit pkgs;};
 }
 // pkgs.lib.optionalAttrs (pkgs.stdenv.hostPlatform.system == "x86_64-darwin") {
   icloud-photos-export-app = import ./icloud-photos-export-app.nix {inherit pkgs;};

@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  darwinHost ? null,
   ...
 }: let
   cfg = config.services.mutagen.dotfileSync;
@@ -110,8 +111,7 @@
 
       mkdir -p ${lib.escapeShellArg localPath} ${lib.escapeShellArg stateDir} ${lib.escapeShellArg mutagenDataDir}
 
-      # This sync uses a dedicated MUTAGEN_DATA_DIRECTORY, so restarting its
-      # daemon here won't affect unrelated Mutagen usage. We restart to make
+      # Managed sessions share a dedicated MUTAGEN_DATA_DIRECTORY. Restart to make
       # sure SSH transport changes (MUTAGEN_SSH_PATH, IdentityFile, etc.)
       # actually apply after `home-manager switch`.
       mutagen daemon stop >/dev/null 2>&1 || true
@@ -386,6 +386,13 @@
     '';
   };
   daemonServiceName = "mutagen-daemon-start";
+  # Give macOS a dedicated executable for app-data permissions.
+  wechatSync = pkgs.runCommand "wechat-sync" {nativeBuildInputs = [pkgs.makeBinaryWrapper];} ''
+    makeBinaryWrapper ${pkgs.python3.interpreter} "$out/bin/wechat-sync" \
+      --prefix PATH : ${lib.makeBinPath [pkgs.mutagen pkgs.greenbubbles]} \
+      --add-flag -I --add-flag ${../pkgs/wechat-sync/capture.py} \
+      --add-flag ${lib.escapeShellArg "${cfg.user}@${cfg.host}:${toString cfg.port}:/data/wechat-studio"}
+  '';
   daemonEnvironment = {
     MUTAGEN_DATA_DIRECTORY = mutagenDataDir;
     MUTAGEN_SSH_PATH = "${sshWrapper}/bin";
@@ -465,6 +472,17 @@ in {
     };
 
     launchd.agents = lib.mkIf isDarwin {
+      wechat-sync = lib.mkIf (darwinHost == "yifans-mac-studio") {
+        enable = true;
+        config = {
+          EnvironmentVariables = daemonEnvironment;
+          ProgramArguments = ["${wechatSync}/bin/wechat-sync"];
+          KeepAlive = true;
+          ThrottleInterval = 30;
+          StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/wechat-sync.log";
+        };
+      };
+
       "${daemonServiceName}" = {
         enable = true;
         config = {

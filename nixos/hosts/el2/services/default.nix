@@ -30,6 +30,7 @@
     ./rakazo
     ./restic.nix
     ./ulogd.nix
+    ./wechat.nix
     ./whisper-server.nix
     ./znapzend.nix
   ];
