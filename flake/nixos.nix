@@ -66,6 +66,7 @@
     el2 = mkHost "x86_64-linux" [../nixos/hosts/el2];
     google = mkHost "x86_64-linux" [../nixos/hosts/google];
     hhost-jp = mkHost "x86_64-linux" [../nixos/hosts/hhost-jp];
+    kxing4090-nix = mkHost "x86_64-linux" [../nixos/hosts/kxing4090-nix];
     misc0-jp = mkHost "x86_64-linux" [../nixos/hosts/misc0-jp];
     misc1-sz = mkHost "x86_64-linux" [../nixos/hosts/misc1-sz];
     misc1-sh = mkHost "x86_64-linux" [../nixos/hosts/misc1-sh];
