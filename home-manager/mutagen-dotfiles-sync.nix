@@ -60,6 +60,7 @@
     name = sessionName;
     "no-ignore-vcs" = true;
     "scan-mode" = "accelerated";
+    "stage-mode-beta" = "neighboring";
     "symlink-mode" = "portable";
     "watch-mode" = "portable";
   };
