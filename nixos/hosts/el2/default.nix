@@ -8,6 +8,8 @@
     "pool0/auramont"
     "pool0/backup"
     "pool1/services"
+    "pool1/postgres"
+    "pool1/postgres/pg_wal"
     "pool0/footage"
     "pool0/footage2"
     "pool0/kopia"

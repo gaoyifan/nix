@@ -26,6 +26,7 @@
     ./openlist.nix
     ../../../optional/orcad.nix
     ./powerdns.nix
+    ./postgresql.nix
     ./py-kms.nix
     ./rakazo
     ./restic.nix

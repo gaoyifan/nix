@@ -30,6 +30,12 @@ in {
         plan = "1d=>1h,2w=>1d,8w=>1w,1y=>1m";
       };
     };
+    # Snapshot the cluster and its WAL atomically, with local retention only.
+    zetup.postgres = {
+      dataset = "pool1/postgres";
+      recursive = true;
+      plan = "1d=>1h,2w=>1d,8w=>1w,1y=>1m";
+    };
     zetup.auramont = {
       dataset = "pool0/auramont";
       plan = "1d=>1h,2w=>1d,8w=>1w,1y=>1m";
