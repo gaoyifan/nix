@@ -40,7 +40,7 @@ in {
 
     immich-server = {
       autoStart = false;
-      image = "ghcr.io/immich-app/immich-server:v4.0.0";
+      image = "ghcr.io/immich-app/immich-server:v4.0.1";
       dependsOn = [
         "immich-postgres"
         "immich-redis"
