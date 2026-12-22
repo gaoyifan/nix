@@ -160,10 +160,14 @@ VNC does not encrypt the session, so connect only through the private network or
 a trusted VPN. The intermediate X display and its authentication cookie are
 root-only on the host.
 
-The root-only password file is `/var/lib/incus-macos/vnc.pass`. To rotate it:
+The encrypted source of the VNC password is
+`secrets/files/nixos/el2/hackintosh-vnc-password.age`. The service decrypts it
+through agenix at startup and regenerates the root-only x11vnc file at
+`/var/lib/incus-macos/vnc.pass`. To rotate it:
 
 ```bash
-sudo x11vnc -storepasswd /var/lib/incus-macos/vnc.pass
+cd secrets/files
+agenix -e nixos/el2/hackintosh-vnc-password.age
 sudo systemctl restart hackintosh-vnc.service
 ```
 
@@ -268,12 +272,17 @@ zero despite missing files or export errors. It never downloads previews as
 substitutes for originals. The APFS volume identity and ZFS mount are checked
 before writing.
 
-The SSH command launches the worker in Terminal's authorized GUI session and
-waits for its actual exit status, relaying the log. Terminal has been granted
-access to all Photos through the normal macOS permission dialog. Keep `yifan`
-logged in; Terminal's authorization does not extend to a Python process run
-directly over SSH. The worker explicitly opens the Photos library before
-issuing export requests. The generated Terminal window closes after completion.
+The SSH command triggers the on-demand
+`com.gaoyifan.icloud-photos-export` Aqua LaunchAgent and waits for the current
+`.backup-status.json`. The worker runs from
+its signed app under `~/Library/Application Support/iCloud Photos Exporter` and
+opens the Photos library before issuing export requests. Home Manager signs and
+verifies each build in its own directory with the exporter’s certificate in the
+login keychain. When enrolling that identity, grant **Allow Access to All Photos**
+to **iCloud Photos Exporter**. macOS may also prompt to allow the exporter to
+control Photos when fetching missing Live Photo originals. Keep `yifan` logged
+in so the Aqua LaunchAgent remains available. Worker logs go to
+`~/Library/Logs/icloud-photos-export.log`.
 
 Two narrowly scoped workarounds are pinned to OSXPhotos 0.77.1:
 

@@ -8,7 +8,7 @@
   deployableHosts,
 }: let
   inherit (builtins) attrNames attrValues concatMap concatStringsSep elem filter foldl' hasAttr length listToAttrs map mapAttrs;
-  inherit (lib) allUnique count mod optional unique;
+  inherit (lib) allUnique count mod optional optionalString unique;
 
   compilerError = message: throw "Nylon topology compiler: ${message}";
   ensure = condition: message:
@@ -125,25 +125,7 @@
     numericId = getOr raw "numericId" null;
     underlays = getOr raw "underlays" {};
     underlayNames = attrNames underlays;
-    normalizedUnderlays =
-      mapAttrs (_: underlay: let
-        endpoint = getOr underlay "endpoint" {};
-        warp = getOr underlay "cloudflareWarp" null;
-      in {
-        interface = getOr underlay "interface" null;
-        inherit endpoint;
-        bind = getOr underlay "bind" (endpoint != {});
-        bindSource = getOr underlay "bindSource" false;
-        lanDiscovery = getOr underlay "lanDiscovery" false;
-        cloudflareWarp =
-          if warp == null
-          then null
-          else {
-            ipv6Address = getOr warp "ipv6Address" null;
-            reserved = getOr warp "reserved" null;
-          };
-      })
-      underlays;
+    warpUnderlays = filter (underlay: underlay ? cloudflareWarp) (attrValues underlays);
     endpointsFrom = underlayName: let
       endpoint = getOr underlays.${underlayName} "endpoint" {};
     in
@@ -204,7 +186,15 @@
   in {
     id = name;
     inherit numericId binds exits selector transitCost lanDiscovery;
-    underlays = normalizedUnderlays;
+    cloudflareWarp =
+      if warpUnderlays == []
+      then null
+      else let
+        underlay = builtins.head warpUnderlays;
+      in {
+        inherit (underlay) interface;
+        inherit (underlay.cloudflareWarp) ipv6Address reserved;
+      };
     publicKey = getOr raw "publicKey" null;
     addresses = {
       ipv4 = address4;
@@ -226,30 +216,15 @@
       || (left.numericId == right.numericId && left.label == right.label && left.name < right.name))
     (concatMap (nodeName: attrValues peers.${nodeName}.exits) (attrNames peers));
 
-  hexDigits = "0123456789abcdef";
-  toHex = value:
-    if value < 16
-    then builtins.substring value 1 hexDigits
-    else "${toHex (builtins.div value 16)}${builtins.substring (mod value 16) 1 hexDigits}";
-  padHex = width: value: let
-    rendered = toHex value;
-    missing = width - builtins.stringLength rendered;
-  in
-    concatStringsSep "" (builtins.genList (_: "0") (
-      if missing > 0
-      then missing
-      else 0
-    ))
-    + rendered;
   allocateExit = exit: let
     index = mod exit.label 10;
-    mark = builtins.div exit.numericId 10 * 256 + mod exit.numericId 10 * 16 + index;
+    markHex = "0x${toString exit.numericId}${toString index}";
     nameBase = "${replace [","] [" "] exit.presentation.location} | ${exit.presentation.operator}";
   in
     exit
     // {
-      inherit mark nameBase;
-      markHex = "0x${padHex 3 mark}";
+      inherit markHex nameBase;
+      mark = lib.fromHexString markHex;
       table = 5000 + exit.numericId * 10 + index;
       mplsSelector = "${toString exit.numericId}/${toString exit.label}";
       signature = "${exit.presentation.operator}|${exit.presentation.location}";
@@ -373,16 +348,7 @@
     outlets;
     familyOutlets = family: filter (outlet: outlet.families.${family}) ordered;
     renderMap = shift: values:
-      concatStringsSep "" (map (outlet: "${quote outlet.displayName} = 0x${padHex (
-          if shift
-          then 6
-          else 3
-        ) (
-          if shift
-          then outlet.mark * 4096
-          else outlet.mark
-        )}\n")
-      values);
+      concatStringsSep "" (map (outlet: "${quote outlet.displayName} = ${outlet.markHex}${optionalString shift "000"}\n") values);
   in
     "[[outlet_groups]]\n"
     + "title = \"国内出口\"\n"
@@ -402,17 +368,6 @@
       then "[outlet_groups.outlets_v6]\n" + renderMap false (familyOutlets "ipv6")
       else ""
     );
-
-  cloudflareWarpsFor = peer:
-    concatMap (underlayName: let
-      underlay = peer.underlays.${underlayName};
-      warp = getOr underlay "cloudflareWarp" null;
-    in
-      optional (warp != null) {
-        interface = underlay.interface;
-        inherit (warp) ipv6Address reserved;
-      })
-    (attrNames peer.underlays);
 
   selectorProjection = peer: catalog:
     if !peer.selector.enable
@@ -509,20 +464,13 @@
       text = centralText;
       sha256 = builtins.hashString "sha256" centralText;
     };
-    selectors = filter (name: normalizedManaged.${name}.selector.enable) managedNames;
-    selectorProjections = listToAttrs (map (name: {
-        inherit name;
-        value = selectorProjection normalizedManaged.${name} catalog;
-      })
-      selectors);
+    projections = mapAttrs (_: peer: selectorProjection peer catalog) peers;
+    selectorProjections = lib.filterAttrs (_: projection: projection.enable) projections;
+    selectors = attrNames selectorProjections;
     perHost =
-      mapAttrs (_: peer: let
+      mapAttrs (name: peer: let
         nodeValue = publicNodeValue peer;
-        cloudflareWarps = cloudflareWarpsFor peer;
-        projection =
-          if hasAttr peer.id selectorProjections
-          then selectorProjections.${peer.id}
-          else selectorProjection peer catalog;
+        projection = projections.${name};
       in {
         central = {inherit (central) text;};
         publicNode = {
@@ -535,15 +483,12 @@
             inherit (exit) families gateway4 interface ipv4Address ipv6Address label useDefaultRoute;
           })
           peer.exits;
-        cloudflareWarp =
-          if cloudflareWarps == []
-          then null
-          else builtins.head cloudflareWarps;
+        inherit (peer) cloudflareWarp;
         selector = {
           inherit (projection) enable ownedTables routes rules wlt;
         };
       })
-      normalizedManaged;
+      peers;
     dns = dnsFor peers;
     manifestValue = {
       schemaVersion = 1;

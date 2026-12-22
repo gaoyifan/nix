@@ -7,6 +7,7 @@
 in {
   imports = [
     ../../optional/acme-certificates.nix
+    ../../optional/authoritative-ns
     ../../optional/qemu-guest.nix
     ../../optional/tailscale-gnet-vm-exit.nix
     ./disk-config.nix
@@ -69,12 +70,12 @@ in {
   virtualisation = {
     podman = {
       enable = true;
-      defaultNetwork.settings.dns_enabled = true;
     };
     oci-containers.containers = {
       blog-mysql = {
         # mariadb:10 — MariaDB 10.11.14
         image = "localhost/mariadb@sha256:18d9249799af40b63c12bfbb190fb10fcfa30026ef205d4b139ecba037a540de";
+        dependsOn = ["blog"];
         volumes = [
           "/srv/docker/blog/mysql/data:/var/lib/mysql"
           "/srv/docker/blog/mysql/conf.d:/etc/mysql/conf.d"
@@ -86,7 +87,7 @@ in {
         environmentFiles = ["/var/lib/blog/mysql.env"];
         extraOptions = [
           "--memory=1g"
-          "--network-alias=blog-mysql"
+          "--network=container:blog"
         ];
       };
       blog-php = {
@@ -95,16 +96,18 @@ in {
         dependsOn = ["blog-mysql"];
         workdir = "/var/www/public";
         volumes = ["/srv/docker/blog/www:/var/www/public"];
-        environment.TZ = "Asia/Shanghai";
+        environment = {
+          TZ = "Asia/Shanghai";
+          WORDPRESS_DB_HOST = "127.0.0.1:3306";
+        };
         extraOptions = [
           "--memory=1g"
-          "--network-alias=blog-php"
+          "--network=container:blog"
         ];
       };
       blog = {
-        # Official nginx:stable-alpine — nginx 1.30.6 with HTTP/3.
-        image = "docker.io/library/nginx@sha256:959ae6b898852db82e5b29b929388e59914f42be0a8f4d44c89a4c1f53b49208";
-        dependsOn = ["blog-php"];
+        # Official nginx:1.30.7-alpine with HTTP/3.
+        image = "docker.io/library/nginx@sha256:4d1d4ce08432dc7dfe4af762cb224ce6b5273ae878f41e020ea2425d02ea91a4";
         ports = [
           "10080:80"
           "10443:443"
@@ -118,7 +121,6 @@ in {
         ];
         environment = {
           TZ = "Asia/Shanghai";
-          NGINX_ENTRYPOINT_LOCAL_RESOLVERS = "1";
           NGINX_ENVSUBST_OUTPUT_DIR = "/etc/nginx";
         };
         extraOptions = ["--memory=1g"];

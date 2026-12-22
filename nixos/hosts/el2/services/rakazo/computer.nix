@@ -59,10 +59,6 @@
     rev = "5e12b31d09123e262c5fb38564e80c26d05cb830";
     hash = "sha256-n5/rYduDSk2gaSL8EGppyPDD8ijOkwNcAPCXw59dK9o=";
   };
-  skill = pkgs.writeText "tushare-SKILL.md" (pkgs.lib.replaceStrings
-    ["# tushare-data\n" "`references/数据接口.md`"]
-    ["# tushare-data\n\n${builtins.readFile ./tushare-environment.md}\n" "`/opt/rakazo/skills/tushare-data/references/数据接口.md`"]
-    (builtins.readFile "${skillSource}/tushare-data/SKILL.md"));
   buildContext = pkgs.runCommand "rakazo-computer-context" {} ''
     mkdir -p $out/skills $out/codex $out/bin $out/node $out/nodejs
     cp -r ${officeKitPptx}/skill $out/skills/office-kit-pptx
@@ -87,7 +83,10 @@
       sed -i '1a metadata:\n  managed-by: rakazo-computer' $out/skills/$name/SKILL.md
       cat ${./skills/environment.md} >> $out/skills/$name/SKILL.md
     done
-    cp --remove-destination ${skill} $out/skills/tushare-data/SKILL.md
+    substituteInPlace "$out/skills/tushare-data/SKILL.md" \
+      --replace-quiet ${lib.escapeShellArg "# tushare-data\n"} \
+        ${lib.escapeShellArg "# tushare-data\n\n${builtins.readFile ./tushare-environment.md}\n"} \
+      --replace-quiet '`references/数据接口.md`' '`/opt/rakazo/skills/tushare-data/references/数据接口.md`'
     install -m 0755 ${transcriptionScripts}/transcribe_audio.py $out/bin/transcribe-audio
     install -m 0755 ${transcriptionScripts}/estimate_transcription_time.py $out/bin/estimate-transcription-time
     substituteInPlace $out/bin/{transcribe-audio,estimate-transcription-time} \

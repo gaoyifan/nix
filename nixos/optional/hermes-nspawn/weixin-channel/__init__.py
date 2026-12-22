@@ -20,9 +20,10 @@ from urllib.parse import quote
 
 from gateway import status as gateway_status
 from hermes_constants import get_hermes_home
-from plugins.platforms.weixin import adapter as weixin
 from tools.registry import tool_result
 from utils import atomic_json_write, atomic_replace
+
+from .weixin import adapter as weixin
 
 logger = logging.getLogger(__name__)
 

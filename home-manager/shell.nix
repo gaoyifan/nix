@@ -96,6 +96,12 @@ in {
     dynamicCli.wrapperFiles
     // lib.optionalAttrs config.services.mutagen.dotfileSync.enable codexHomeWrappers;
 
+  home.activation.codexComputerUse = lib.mkIf config.services.mutagen.dotfileSync.enable (
+    lib.hm.dag.entryAfter ["linkGeneration" "mutagenDotfileSync"] ''
+      run ${pkgs.python3.interpreter} ${./codex-desktop.py} "$HOME/.syncd-dotfiles/.codex"
+    ''
+  );
+
   programs.powerline-go.enable = true;
 
   programs.atuin = {
@@ -193,6 +199,18 @@ in {
       set -g set-titles-string "(T) #{pane_title}"
       set -g window-status-format "#[fg=white,bold]#I.#[default]#{=16:pane_title}#F"
       set -g window-status-current-format "#[fg=white,bold]#I.#[default,bg=white]#{=16:pane_title}#[default]#F"
+
+      # iTerm2 requests capture-pane -P for each pane it restores. Report the
+      # server host only for local shells and Codex, leaving nested SSH alone.
+      %if "#{==:#{b:socket_path},lazyssh}"
+        set-hook -g after-capture-pane {
+          if-shell -F '#{&&:#{client_control_mode},#{hook_flag_P}}' {
+            if-shell -F '#{m/r:^(zsh|codex)$,#{pane_current_command}}' {
+              run-shell -b 'printf "\033]1337;RemoteHost=%s@%s\007" #{q:user} #{q:host} > #{q:pane_tty}'
+            }
+          }
+        }
+      %endif
     '';
   };
 
@@ -267,15 +285,19 @@ in {
       if [[ ":$PATH:" != *":${config.home.homeDirectory}/${dynamicCli.relBinDir}:"* ]]; then
         export PATH="''${PATH:+$PATH:}${config.home.homeDirectory}/${dynamicCli.relBinDir}"
       fi
+
+      ${lib.optionalString isDarwin ''
+        # iTerm2 looks up the upload agent with zsh -c, which skips .zprofile.
+        case "''${SSH_AUTH_SOCK:-}" in
+          /private/tmp/com.apple.launchd.*/Listeners|/var/run/com.apple.launchd.*/Listeners)
+            export SSH_AUTH_SOCK="$HOME/.ssh/agent.sock"
+            ;;
+        esac
+      ''}
     '';
 
     profileExtra = ''
-      # Prefer the 1Password SSH agent over macOS's transient launchd socket.
-      case "''${SSH_AUTH_SOCK:-}" in
-        ""|/private/tmp/com.apple.launchd.*/Listeners|/var/run/com.apple.launchd.*/Listeners)
-          export SSH_AUTH_SOCK="$HOME/.ssh/agent.sock"
-          ;;
-      esac
+      export SSH_AUTH_SOCK="''${SSH_AUTH_SOCK:-$HOME/.ssh/agent.sock}"
     '';
 
     initContent = pkgs.lib.mkMerge [

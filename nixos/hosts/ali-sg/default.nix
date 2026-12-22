@@ -4,6 +4,7 @@
     ../../optional/qemu-guest.nix
     ../../optional/tailscale-gnet-vm-exit.nix
     ./disk-config.nix
+    ./headscale.nix
     ./networking.nix
     ./services.nix
   ];

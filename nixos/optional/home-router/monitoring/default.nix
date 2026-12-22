@@ -175,7 +175,7 @@ in {
 
   config = lib.mkMerge [
     (lib.mkIf cfg.enable {
-      services.smartMonitoring.enable = lib.mkDefault true;
+      services.smartMonitoring.enable = lib.mkDefault monitoringCfg.enable;
       networking.homeRouter.monitoring.wans = lib.mkDefault (lib.attrNames cfg.wans);
     })
     (lib.mkIf (cfg.enable && monitoringCfg.enable) {

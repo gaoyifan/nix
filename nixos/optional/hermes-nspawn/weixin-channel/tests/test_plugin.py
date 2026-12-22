@@ -13,6 +13,7 @@ from unittest.mock import AsyncMock, Mock, patch
 
 
 def _load_plugin():
+    module_name = "weixin_channel_plugin"
     gateway = types.ModuleType("gateway")
     gateway.__path__ = []
     gateway_status = types.ModuleType("gateway.status")
@@ -20,13 +21,8 @@ def _load_plugin():
     gateway_status.read_runtime_status = Mock(return_value={})
     gateway.status = gateway_status
 
-    plugins = types.ModuleType("plugins")
-    plugins.__path__ = []
-    platforms = types.ModuleType("plugins.platforms")
-    platforms.__path__ = []
-    weixin_package = types.ModuleType("plugins.platforms.weixin")
-    weixin_package.__path__ = []
-    weixin = types.ModuleType("plugins.platforms.weixin.adapter")
+    weixin_package = types.ModuleType(f"{module_name}.weixin")
+    weixin = types.ModuleType(f"{module_name}.weixin.adapter")
     weixin.ILINK_BASE_URL = "https://ilink.example"
     weixin.EP_GET_BOT_QR = "get-qr"
     weixin.EP_GET_QR_STATUS = "get-status"
@@ -37,8 +33,6 @@ def _load_plugin():
     weixin._api_get = AsyncMock()
     weixin.aiohttp = types.SimpleNamespace(ClientSession=Mock())
     weixin_package.adapter = weixin
-    platforms.weixin = weixin_package
-    plugins.platforms = platforms
 
     hermes_constants = types.ModuleType("hermes_constants")
     hermes_constants.get_hermes_home = Mock(return_value="/tmp/hermes")
@@ -72,10 +66,7 @@ def _load_plugin():
     modules = {
         "gateway": gateway,
         "gateway.status": gateway_status,
-        "plugins": plugins,
-        "plugins.platforms": platforms,
-        "plugins.platforms.weixin": weixin_package,
-        "plugins.platforms.weixin.adapter": weixin,
+        weixin_package.__name__: weixin_package,
         "hermes_constants": hermes_constants,
         "tools": tools,
         "tools.registry": registry,
@@ -84,7 +75,7 @@ def _load_plugin():
     sys.modules.update(modules)
 
     path = Path(__file__).parents[1] / "__init__.py"
-    spec = importlib.util.spec_from_file_location("weixin_channel_plugin", path)
+    spec = importlib.util.spec_from_file_location(module_name, path)
     module = importlib.util.module_from_spec(spec)
     assert spec.loader is not None
     sys.modules[spec.name] = module

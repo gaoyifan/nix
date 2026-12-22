@@ -6,7 +6,7 @@
 - `flake/`: Outputs split by packages, formatter, dev shell, Darwin/Home Manager, NixOS/deploy, system-manager, and checks
 - `darwin/configuration.nix`: nix-darwin system config (macOS) - Homebrew packages/casks, system settings
 - `home-manager/`: Home Manager config (shared across platforms) - shell, neovim, packages
-- `nixos/`: NixOS configurations - `common/` modules shared by all hosts, `hosts/<name>/` per host
+- `nixos/`: NixOS configurations - `common/` modules shared by all hosts, `optional/` reusable modules and shared configuration imported by selected hosts, `hosts/<name>/` host-specific configuration
 - `system-manager/`: system-manager modules for non-NixOS Linux hosts (e.g., restic backups)
 - `pkgs/`: Custom packages exported via `pkgs/default.nix`; overlay defined inline in `flake.nix`
 - `secrets/`: Secret modules with `files/` (gitignored submodule) and `files-example/` (CI fallback). See [docs/secrets.md](docs/secrets.md)

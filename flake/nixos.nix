@@ -50,6 +50,7 @@
   mkDeployNode = name: host: {
     hostname = "${name}.ts.gaof.net";
     sshUser = "root";
+    sshOpts = ["-p" "822"];
     profiles.system = {
       user = "root";
       path = deploy-rs.lib.${host.system}.activate.nixos configs.${name};
@@ -65,6 +66,7 @@
     el2 = mkHost "x86_64-linux" [../nixos/hosts/el2];
     google = mkHost "x86_64-linux" [../nixos/hosts/google];
     hhost-jp = mkHost "x86_64-linux" [../nixos/hosts/hhost-jp];
+    kxing4090-nix = mkHost "x86_64-linux" [../nixos/hosts/kxing4090-nix];
     misc0-jp = mkHost "x86_64-linux" [../nixos/hosts/misc0-jp];
     misc1-sz = mkHost "x86_64-linux" [../nixos/hosts/misc1-sz];
     misc1-sh = mkHost "x86_64-linux" [../nixos/hosts/misc1-sh];
@@ -139,20 +141,31 @@
         }).config.system.build.diskoImages
     else throw "mkNixosDiskImage requires exactly one disko disk for ${host.config.networking.hostName}";
 in {
-  nixosConfigurations = nixpkgs.lib.mapAttrs (_: host:
-    host
-    // {
-      diskImage = mkNixosDiskImage {inherit host;};
-    })
-  configs;
+  nixosConfigurations =
+    nixpkgs.lib.mapAttrs (_: host:
+      host
+      // {
+        diskImage = mkNixosDiskImage {inherit host;};
+      })
+    configs
+    // rec {
+      phoneputer = inputs.phoneputer.nixosConfigurations.phoneputer-native.extendModules {
+        specialArgs = {inherit inputs overlay;};
+        modules = [../nixos/hosts/phoneputer];
+      };
+      phoneputer-2 = phoneputer.extendModules {
+        modules = [({lib, ...}: {networking.hostName = lib.mkForce "phoneputer-2";})];
+      };
+    };
   lib = {
     inherit mkNixosDiskImage;
     nylonManifest = nylonTopology.manifest;
     # Group by inventory metadata without evaluating configurations to discover
     # their platform. CI can then evaluate each profile independently.
+    # Keep the GPU host's model weights out of the CI aggregate.
     nixosHostProfiles = forAllLinuxSystems (system:
       nixpkgs.lib.mapAttrs (name: _: deployNodes.${name}.profiles.system.path)
-      (nixpkgs.lib.filterAttrs (_: host: host.system == system) hostInventory));
+      (nixpkgs.lib.filterAttrs (name: host: host.system == system && name != "kxing4090-nix") hostInventory));
   };
 
   deploy.nodes = deployNodes;

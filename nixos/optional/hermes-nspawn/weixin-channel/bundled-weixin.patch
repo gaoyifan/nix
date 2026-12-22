@@ -1,0 +1,13 @@
+diff --git a/hermes_cli/left_core_migration/platform_use.py b/hermes_cli/left_core_migration/platform_use.py
+--- a/hermes_cli/left_core_migration/platform_use.py
++++ b/hermes_cli/left_core_migration/platform_use.py
+@@ -111,4 +111,9 @@
+ def weixin_in_use(home: Path, *, process_env: bool = False) -> bool:
++    from hermes_cli.plugin_identity import bundled_plugins_dir
++
++    # Distributors can keep shipping the platform as a bundled plugin.
++    if (bundled_plugins_dir() / "weixin" / "plugin.yaml").is_file():
++        return False
+     if _plugins_listed(home, _WEIXIN_PLUGIN_KEYS)[1]:
+         return False
+     block = _merged_platform_block(home, "weixin") or {}

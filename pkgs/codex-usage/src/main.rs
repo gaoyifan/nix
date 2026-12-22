@@ -16,8 +16,9 @@ use rayon::prelude::*;
 use serde_json::Value;
 use walkdir::WalkDir;
 
-const PRICE_DATE: &str = "2026-09-23";
+const PRICE_DATE: &str = "2026-12-16";
 const FAST_MULTIPLIER: f64 = 2.5;
+const GPT_6_2_ULTRAFAST_PROMO_END: NaiveDate = NaiveDate::from_ymd_opt(2027, 3, 1).unwrap();
 const INJECTED_PROMPT_PREFIXES: [&str; 3] = [
     "# AGENTS.md instructions",
     "<environment_context>",
@@ -290,8 +291,18 @@ fn event_user_prompt(payload: &Value) -> Option<String> {
         .map(|_| "[image]".to_owned())
 }
 
-fn request_cost(model: Option<&str>, tier: Option<&str>, usage: Usage) -> Option<f64> {
-    let (input_price, cached_price, output_price, fast_multiplier) = match model? {
+fn request_cost(
+    model: Option<&str>,
+    tier: Option<&str>,
+    usage: Usage,
+    timestamp: DateTime<Utc>,
+) -> Option<f64> {
+    let model = model?;
+    // Use short-context rates regardless of input length.
+    let (input_price, cached_price, output_price, fast_multiplier) = match model {
+        "gpt-6.3-astra" | "gpt-6.2-astra" => (8.0, 0.4, 40.0, 2.0),
+        "gpt-6.2-sol" => (2.0, 0.1, 10.0, 2.0),
+        "gpt-6.1-terra" => (1.0, 0.05, 5.0, 2.0),
         "gpt-6.1-sol" => (2.0, 0.1, 10.0, 2.0),
         "gpt-6-astra" => (10.0, 1.0, 50.0, FAST_MULTIPLIER),
         "gpt-6-sol" => (2.0, 0.2, 10.0, 2.0),
@@ -305,10 +316,19 @@ fn request_cost(model: Option<&str>, tier: Option<&str>, usage: Usage) -> Option
         - usage.cached_input_tokens as i64
         - usage.cache_write_input_tokens as i64;
 
-    let multiplier = if matches!(tier, Some("priority" | "fast")) {
-        fast_multiplier
-    } else {
-        1.0
+    let multiplier = match (model, tier) {
+        (_, Some("priority" | "fast")) => fast_multiplier,
+        ("gpt-6.2-astra" | "gpt-6.2-sol", Some("ultrafast")) => {
+            let pacific_date = timestamp
+                .with_timezone(&chrono_tz::America::Los_Angeles)
+                .date_naive();
+            if pacific_date < GPT_6_2_ULTRAFAST_PROMO_END {
+                3.0
+            } else {
+                6.0
+            }
+        }
+        _ => 1.0,
     };
     Some(
         multiplier
@@ -459,7 +479,7 @@ fn analyze_file(path: &Path, start: DateTime<Utc>, end: DateTime<Utc>, timezone:
             continue;
         }
 
-        let cost = match request_cost(model.as_deref(), tier.as_deref(), usage) {
+        let cost = match request_cost(model.as_deref(), tier.as_deref(), usage, timestamp) {
             Some(cost) => cost,
             None => {
                 *result
@@ -759,7 +779,7 @@ fn print_report(
         eprintln!("Warning: USD total excludes unpriced models: {models}");
     }
     println!(
-        "USD uses official prices as of {PRICE_DATE}; it is a token-price equivalent, not the subscription bill."
+        "USD estimates use short-context prices as of {PRICE_DATE}. Subscription charges may differ."
     );
     print_top_sessions(result, top_sessions);
 }
@@ -1014,6 +1034,8 @@ mod tests {
 
     #[test]
     fn calculates_model_and_tier_prices() {
+        let timestamp = Utc.with_ymd_and_hms(2026, 11, 24, 0, 0, 0).unwrap();
+        let request_cost = |model, tier, usage| super::request_cost(model, tier, usage, timestamp);
         let standard = Usage {
             input_tokens: 100,
             cached_input_tokens: 20,
@@ -1025,6 +1047,14 @@ mod tests {
             Some(0.000528)
         );
         assert_eq!(request_cost(Some("unknown"), None, standard), None);
+        assert_eq!(
+            request_cost(Some("gpt-6.3-astra"), None, standard),
+            Some(0.001048)
+        );
+        assert_eq!(
+            request_cost(Some("gpt-6.1-terra"), None, standard),
+            Some(0.000131)
+        );
         assert_eq!(
             request_cost(Some("gpt-6.1-sol"), None, standard),
             Some(0.000262)
@@ -1041,6 +1071,14 @@ mod tests {
             Some(1.25)
         );
         assert_eq!(request_cost(Some("gpt-6-astra"), None, large), Some(1.25));
+        assert_eq!(
+            request_cost(Some("gpt-6.3-astra"), Some("priority"), large),
+            Some(1.84)
+        );
+        assert_eq!(
+            request_cost(Some("gpt-6.1-terra"), Some("fast"), large),
+            Some(0.23)
+        );
         assert_eq!(
             request_cost(Some("gpt-6-astra"), Some("priority"), large),
             Some(3.125)

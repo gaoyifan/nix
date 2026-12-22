@@ -1,12 +1,15 @@
 {
   lib,
   pkgs,
+  username,
   ...
 }: let
   encryptedDatasets = [
     "pool0/auramont"
     "pool0/backup"
     "pool1/services"
+    "pool1/postgres"
+    "pool1/postgres/pg_wal"
     "pool0/footage"
     "pool0/footage2"
     "pool0/kopia"
@@ -60,6 +63,8 @@ in {
     pkgs.mbuffer
     pkgs.python3
   ];
+
+  home-manager.users.${username}.home.packages = [pkgs.git-lfs];
 
   programs.zfsUnlock.datasets = encryptedDatasets;
 

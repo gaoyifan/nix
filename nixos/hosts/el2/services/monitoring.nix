@@ -3,6 +3,7 @@
   pkgs,
   ...
 }: let
+  metricsDirectory = "/var/lib/prometheus-node-exporter-text-files";
   ipmiExporterConfig = (pkgs.formats.yaml {}).generate "ipmi-exporter.yaml" {
     modules.default.collectors = ["ipmi"];
   };
@@ -11,7 +12,35 @@ in {
 
   services.zfsMonitoring.enable = true;
 
+  systemd.tmpfiles.rules = ["d ${metricsDirectory} 0755 root root -"];
+  systemd.services.sas-errors = {
+    description = "Collect SAS disk and link error counters";
+    path = [pkgs.smartmontools pkgs.gawk];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      set -o pipefail
+      cd ${metricsDirectory}
+      for disk in /dev/disk/by-id/scsi-3*; do
+        [[ -b "$disk" && "$disk" != *-part* ]] || continue
+        echo "device ''${disk##*/}"
+        # smartctl 7.5 omits non-medium errors from JSON. Health flags can
+        # set a nonzero exit status even when the counters are available.
+        smartctl -l error -l sasphy "$disk" || echo "smartctl: $disk exited $?" >&2
+      done | awk -f ${./sas-errors.awk} > sas-errors.prom.tmp
+      mv sas-errors.prom.tmp sas-errors.prom
+    '';
+  };
+  systemd.timers.sas-errors = {
+    wantedBy = ["timers.target"];
+    timerConfig = {
+      OnBootSec = "1min";
+      OnUnitActiveSec = "1min";
+      AccuracySec = "5s";
+    };
+  };
+
   services.prometheus = {
+    exporters.node.extraFlags = ["--collector.textfile.directory=${metricsDirectory}"];
     exporters = {
       ipmi = {
         enable = true;

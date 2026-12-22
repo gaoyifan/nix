@@ -181,6 +181,9 @@
       inputs.nixos-unstable.follows = "nixpkgs";
     };
 
+    # Phoneputer uses its own nixpkgs and hardware dependencies.
+    phoneputer.url = "github:mwlaboratories/phoneputer";
+
     agenix = {
       url = "github:ryantm/agenix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -191,7 +194,7 @@
 
     hermes-agent = {
       # Hermes runtime patches depend on its own locked nixpkgs toolchain.
-      url = "github:NousResearch/hermes-agent/v0.23.3";
+      url = "github:NousResearch/hermes-agent/v1.0.8";
     };
 
     lark-cli-src = {

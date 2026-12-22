@@ -93,7 +93,6 @@ in {
     file = config.services.secrets.filesDir + "/nixos/el2/icloud-photos-ssh-key.age";
   };
 
-  systemd.tmpfiles.rules = ["d ${metricsDirectory} 0755 root root -"];
   systemd.services.icloud-photos-backup = {
     description = "Archive iCloud Photos from Hackintosh to pool0/footage2";
     after = ["network-online.target" "zfs-unlock-mount.service"];
@@ -109,11 +108,17 @@ in {
   };
 
   services.prometheus = {
-    exporters.node.extraFlags = ["--collector.textfile.directory=${metricsDirectory}"];
     scrapeConfigs = [
       {
         job_name = "icloud-photos";
         params."collect[]" = ["textfile"];
+        metric_relabel_configs = [
+          {
+            source_labels = ["__name__"];
+            regex = "icloud_photos_.*";
+            action = "keep";
+          }
+        ];
         static_configs = [{targets = ["127.0.0.1:${toString config.services.prometheus.exporters.node.port}"];}];
       }
     ];

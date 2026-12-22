@@ -29,6 +29,7 @@ rec {
   inetutils-minimal = import ./inetutils-minimal.nix {inherit pkgs;};
   tailscale = import ./tailscale.nix {inherit pkgs;};
   telegram-bot-api = import ./telegram-bot-api.nix {inherit pkgs;};
+  qwen3-8-27b-awq-int4 = import ./qwen3-8-27b-awq-int4.nix {inherit pkgs;};
   whisper-large-v3-turbo = import ./whisper-large-v3-turbo.nix {inherit pkgs;};
   lark-cli = import ./lark-cli.nix {inherit inputs pkgs;};
   node-docx = import ./node-docx.nix {inherit pkgs;};
@@ -38,6 +39,7 @@ rec {
   honcho-plugin = import ./honcho-plugin.nix {inherit pkgs;};
 }
 // pkgs.lib.optionalAttrs pkgs.stdenv.isLinux {
+  headscale-release = pkgs.callPackage ./headscale-release.nix {};
   orcad = pkgs.callPackage ./orcad.nix {};
   x11vnc-utf8 = import ./x11vnc-utf8.nix {inherit pkgs;};
   bitmagnet = import ./bitmagnet.nix {inherit pkgs;};
@@ -53,10 +55,15 @@ rec {
   tcp-transparent-repeater = import ./tcp-transparent-repeater.nix {inherit pkgs;};
   znapzend = import ./znapzend.nix {inherit pkgs;};
 }
+// pkgs.lib.optionalAttrs (builtins.elem pkgs.stdenv.hostPlatform.system ["x86_64-linux" "aarch64-darwin"]) {
+  greenbubbles = import ./greenbubbles.nix {inherit pkgs;};
+}
 // pkgs.lib.optionalAttrs (pkgs.stdenv.hostPlatform.system == "aarch64-linux") {
   nanopi-r4s-uboot = import ./nanopi-r4s-uboot.nix {inherit pkgs;};
   nanopi-r5c-uboot = import ./nanopi-r5c-uboot.nix {inherit pkgs;};
+  selkies-venus = import ./selkies-venus.nix {inherit pkgs;};
 }
 // pkgs.lib.optionalAttrs (pkgs.stdenv.hostPlatform.system == "x86_64-darwin") {
+  icloud-photos-export-app = import ./icloud-photos-export-app.nix {inherit pkgs;};
   osxphotos = import ./osxphotos.nix {inherit inputs pkgs;};
 }

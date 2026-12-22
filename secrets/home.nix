@@ -3,11 +3,12 @@
   config,
   lib,
   pkgs,
+  specialArgs,
   darwinHost ? null,
   ...
 }: let
   realSecretsDir = ./files;
-  hasRealSecrets = builtins.pathExists (realSecretsDir + "/.gitkeep");
+  hasRealSecrets = (specialArgs.includeRepoSecrets or true) && builtins.pathExists (realSecretsDir + "/.gitkeep");
   hasRegisteredUserKey =
     !pkgs.stdenv.isDarwin
     || darwinHost == "yifans-mba-2022";

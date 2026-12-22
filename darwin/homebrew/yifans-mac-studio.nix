@@ -6,6 +6,7 @@ in
     casks =
       defaultHomebrew.casks
       ++ [
+        "blender"
         "flutter"
         "handbrake-app" # Video transcoder
         "kicad" # Electronics design automation

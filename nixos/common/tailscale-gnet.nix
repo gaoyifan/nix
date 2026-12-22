@@ -8,7 +8,7 @@
   isExitNode = cfg.gnetMode == "exit-node";
   overlayRule = "lookup 52 suppress_prefixlength 0";
   gnetFlags = [
-    "--accept-dns=false"
+    "--accept-dns=${lib.boolToString cfg.gnetAcceptDns}"
     "--accept-routes"
     "--netfilter-mode=off"
     "--operator=yifan"
@@ -16,6 +16,8 @@
   ];
 in {
   imports = [../optional/policy-routing.nix];
+
+  options.services.tailscale.gnetAcceptDns = lib.mkEnableOption "Tailscale DNS on this GNet node";
 
   options.services.tailscale.gnetMode = lib.mkOption {
     type = lib.types.enum [

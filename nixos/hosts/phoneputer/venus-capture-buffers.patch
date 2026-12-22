@@ -1,0 +1,22 @@
+--- a/drivers/media/platform/qcom/venus/venc.c
++++ b/drivers/media/platform/qcom/venus/venc.c
+@@ -358,0 +359,3 @@
++	if (f->type == V4L2_BUF_TYPE_VIDEO_CAPTURE_MPLANE)
++		pixmp->plane_fmt[0].sizeimage = max(pixmp->plane_fmt[0].sizeimage,
++						   inst->output_buf_size);
+@@ -1133 +1136,2 @@
+-	unsigned int num, fw_size = 0, min = 4;
++	struct hfi_buffer_requirements bufreq;
++	unsigned int num, fw_size = 0, capture_fw_size = 0, min = 4;
+@@ -1171,0 +1176,5 @@
++	if (!ret && q->type == V4L2_BUF_TYPE_VIDEO_CAPTURE_MPLANE && IS_V4(core)) {
++		ret = venus_helper_get_bufreq(inst, HFI_BUFFER_OUTPUT, &bufreq);
++		if (!ret)
++			capture_fw_size = bufreq.size;
++	}
+@@ -1214 +1223,4 @@
+-		sizes[0] = max(sizes[0], inst->output_buf_size);
++		/* HFI v4 can require more bitstream space than the driver estimates. */
++		dev_dbg(core->dev, "venc: capture %ux%u, driver size %u, firmware size %u\n",
++			inst->width, inst->height, sizes[0], capture_fw_size);
++		sizes[0] = max3(sizes[0], inst->output_buf_size, capture_fw_size);

@@ -117,6 +117,12 @@
       "ansible-test"
       "ansible-vault"
     ]
+    // fromMany "greenbubbles" [
+      "greenbubbles"
+      "greenbubbles-acquire"
+      "greenbubbles-discover"
+      "greenbubbles-history"
+    ]
     // fromMany "renameutils" [
       "deurlname"
       "icmd"

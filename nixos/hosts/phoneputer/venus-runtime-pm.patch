@@ -1,0 +1,32 @@
+--- a/drivers/media/platform/qcom/venus/venc.c
++++ b/drivers/media/platform/qcom/venus/venc.c
+@@ -1617,0 +1618,26 @@
++static long venc_ioctl(struct file *file, unsigned int cmd, unsigned long arg)
++{
++	struct venus_inst *inst = to_inst(file);
++	long ret;
++
++	/* These ioctls can issue HFI commands after the device autosuspends. */
++	switch (cmd) {
++	case VIDIOC_ENCODER_CMD:
++	case VIDIOC_STREAMOFF:
++	case VIDIOC_S_CTRL:
++	case VIDIOC_S_EXT_CTRLS:
++		break;
++	default:
++		return video_ioctl2(file, cmd, arg);
++	}
++
++	ret = venc_pm_get(inst);
++	if (ret)
++		return ret;
++
++	ret = video_ioctl2(file, cmd, arg);
++	venc_pm_put(inst, true);
++
++	return ret;
++}
++
+@@ -1622 +1648 @@
+-	.unlocked_ioctl = video_ioctl2,
++	.unlocked_ioctl = venc_ioctl,

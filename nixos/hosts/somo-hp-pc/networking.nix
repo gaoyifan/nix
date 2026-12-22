@@ -17,6 +17,7 @@
     useNetworkd = true;
     homeRouter = {
       enable = true;
+      monitoring.enable = true;
 
       wgIplc = {
         enable = true;
