@@ -162,9 +162,10 @@ in {
     nylonManifest = nylonTopology.manifest;
     # Group by inventory metadata without evaluating configurations to discover
     # their platform. CI can then evaluate each profile independently.
+    # Keep the GPU host's model weights out of the CI aggregate.
     nixosHostProfiles = forAllLinuxSystems (system:
       nixpkgs.lib.mapAttrs (name: _: deployNodes.${name}.profiles.system.path)
-      (nixpkgs.lib.filterAttrs (_: host: host.system == system) hostInventory));
+      (nixpkgs.lib.filterAttrs (name: host: host.system == system && name != "kxing4090-nix") hostInventory));
   };
 
   deploy.nodes = deployNodes;

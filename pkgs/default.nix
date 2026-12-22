@@ -29,6 +29,7 @@ rec {
   inetutils-minimal = import ./inetutils-minimal.nix {inherit pkgs;};
   tailscale = import ./tailscale.nix {inherit pkgs;};
   telegram-bot-api = import ./telegram-bot-api.nix {inherit pkgs;};
+  qwen3-8-27b-awq-int4 = import ./qwen3-8-27b-awq-int4.nix {inherit pkgs;};
   whisper-large-v3-turbo = import ./whisper-large-v3-turbo.nix {inherit pkgs;};
   lark-cli = import ./lark-cli.nix {inherit inputs pkgs;};
   node-docx = import ./node-docx.nix {inherit pkgs;};

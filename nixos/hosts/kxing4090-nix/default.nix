@@ -17,6 +17,7 @@
 in {
   imports = [
     "${modulesPath}/virtualisation/lxc-container.nix"
+    ./sglang.nix
   ];
 
   networking = {
@@ -34,15 +35,18 @@ in {
   # Match the Ubuntu account that owns the /data bind mount.
   users.users.${username}.uid = 1001;
 
-  services.tailscale.gnetMode = "client";
-
-  # The guest key is not enrolled on the dotfile sync server.
-  home-manager.users.${username}.services.mutagen.dotfileSync.enable = false;
-
-  hardware.graphics = {
-    enable = true;
-    extraPackages = [driver.out];
+  services.tailscale = {
+    gnetMode = "client";
+    # Resolve through el2 as well. The Incus bridge DNS cannot resolve Hugging Face.
+    gnetAcceptDns = true;
+    extraUpFlags = [
+      "--exit-node=100.127.100.2"
+      "--exit-node-allow-lan-access"
+    ];
   };
+
+  hardware.nvidia.package = driver;
+  hardware.graphics.extraPackages = [driver.out];
   programs.nix-ld.libraries = [driver.out];
   environment.systemPackages = [driver.bin];
 
