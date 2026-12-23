@@ -15,6 +15,15 @@ in {
     pkgs2611.chatgpt
   ];
 
+  fonts = {
+    packages = [pkgs.noto-fonts-cjk-sans pkgs.noto-fonts-cjk-serif];
+    fontconfig.defaultFonts = {
+      sansSerif = ["DejaVu Sans" "Noto Sans CJK SC"];
+      serif = ["Noto Serif CJK SC"];
+      monospace = ["Adwaita Mono" "Noto Sans Mono CJK SC"];
+    };
+  };
+
   # The LXC uses the host kernel modules, so we provide the NVIDIA EGL platforms here.
   hardware.graphics.extraPackages = [pkgs.egl-gbm pkgs.egl-wayland pkgs.egl-x11];
   environment.etc."egl/egl_external_platform.d".source = "/run/opengl-driver/share/egl/egl_external_platform.d";
