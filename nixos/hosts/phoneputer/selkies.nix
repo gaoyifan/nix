@@ -23,7 +23,6 @@
           "SELKIES_FRAMERATE=30,8-30"
           "SELKIES_VIDEO_BITRATE=8000,4000-25000"
           "SELKIES_USE_CPU=false|locked"
-          "XCURSOR_THEME=Adwaita"
           "__EGL_VENDOR_LIBRARY_DIRS=/run/opengl-driver/share/glvnd/egl_vendor.d"
         ];
         Restart = "on-failure";

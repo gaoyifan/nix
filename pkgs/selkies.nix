@@ -120,6 +120,9 @@ in
     postFixup = ''
       patchelf --add-rpath "${lib.makeLibraryPath (with pkgs; [libglvnd pipewire wayland])}" "$out/bin/selkies"
       patchelf --add-rpath "${lib.makeLibraryPath [pkgs.pipewire]}" "$out/lib/selkies/preload/selkies_v4l2_interposer.so"
-      wrapProgram "$out/bin/selkies" --prefix PATH : "${lib.makeBinPath (with pkgs; [dbus pipewire pulseaudio wireplumber xauth xkbcomp xvfb])}"
+      wrapProgram "$out/bin/selkies" \
+        --set-default XCURSOR_THEME Adwaita \
+        --suffix XCURSOR_PATH : "${pkgs.adwaita-icon-theme}/share/icons" \
+        --prefix PATH : "${lib.makeBinPath (with pkgs; [dbus pipewire pulseaudio wireplumber xauth xkbcomp xvfb])}"
     '';
   }
