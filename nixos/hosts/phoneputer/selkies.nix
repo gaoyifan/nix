@@ -11,7 +11,7 @@
       Unit.Description = "Selkies remote desktop";
       Service = {
         # Request more CPU capacity than the little cores provide (407).
-        ExecStart = "${pkgs.util-linux.bin}/bin/uclampset -m 512 -- ${pkgs.selkies-venus}/bin/selkies";
+        ExecStart = "${pkgs.util-linux.bin}/bin/uclampset -m 512 -- ${pkgs.selkies}/bin/selkies";
         Environment = [
           "SELKIES_ADDR=0.0.0.0"
           "SELKIES_ENABLE_HTTPS=true"

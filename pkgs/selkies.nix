@@ -56,18 +56,20 @@
   };
 in
   pkgs.rustPlatform.buildRustPackage {
-    pname = "selkies-venus";
+    pname = "selkies";
     inherit src version;
 
     cargoHash = "sha256-VOMNDgjPhjfQlTR0Z2qQiMsf32w++3rDhpwO+DRSRc0=";
 
-    nativeBuildInputs = with pkgs; [
-      cmake
-      makeWrapper
-      patchelf
-      pkg-config
-      rustPlatform.bindgenHook
-    ];
+    nativeBuildInputs = with pkgs;
+      [
+        cmake
+        makeWrapper
+        patchelf
+        pkg-config
+        rustPlatform.bindgenHook
+      ]
+      ++ lib.optionals stdenv.hostPlatform.isx86_64 [nasm autoAddDriverRunpath];
     buildInputs = with pkgs; [
       aws-lc
       dav1d

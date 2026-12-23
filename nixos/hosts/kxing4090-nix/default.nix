@@ -17,6 +17,7 @@
 in {
   imports = [
     "${modulesPath}/virtualisation/lxc-container.nix"
+    ./desktop.nix
     ./sglang.nix
   ];
 

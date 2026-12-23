@@ -13,9 +13,10 @@
   };
 
   inputs = {
-    # Use 26.05 release branches instead of unstable inputs.
+    # Keep the system on 26.05. ChatGPT for Linux needs a newer nixpkgs.
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
     nixpkgs-darwin.url = "github:nixos/nixpkgs/nixpkgs-26.05-darwin";
+    nixpkgs-2611.url = "github:nixos/nixpkgs/nixos-26.11";
     systems.url = "github:nix-systems/default";
 
     findmy-history = {
