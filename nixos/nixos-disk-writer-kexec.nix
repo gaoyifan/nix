@@ -9,16 +9,11 @@
 
   system.kexec-installer.name = "nixos-disk-writer-kexec";
 
-  system.build.kexecRun = lib.mkForce (pkgs.runCommand "nixos-disk-writer-kexec-run" {} ''
-    install -D -m 0755 ${nixosImages}/nix/kexec-installer/kexec-run.sh $out
-    sed -i \
-      -e 's|@init@|${config.system.build.toplevel}/init|' \
-      -e 's|@kernelParams@|${lib.escapeShellArgs config.boot.kernelParams}|' \
-      -e 's|sleep 6 && |sleep 6 \&\& cd / \&\& |' \
-      $out
-    ${pkgs.shellcheck}/bin/shellcheck $out
-  '');
-
+  # The disk writer only needs rsync. Keep Nix and its database out of the
+  # initrd, which kexec_file_load must fit in memory twice on 1 GiB hosts.
+  nix.enable = false;
+  systemd.services.register-nix-paths.enable = false;
+  netboot.squashfsCompression = "xz -Xdict-size 100%";
   system.disableInstallerTools = true;
 
   environment.etc.nixos-disk-writer-kexec.text = "";

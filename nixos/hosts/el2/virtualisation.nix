@@ -98,7 +98,7 @@ in {
     requiredUnits = ["zfs-import-pool1.service"];
 
     instances.auramont-backup = {
-      image = "nixos/26.05";
+      image = "nixos/26.11";
       vlan = 642;
       macAddress = "02:54:B9:E6:89:01";
       rootSize = "32GiB";
