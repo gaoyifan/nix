@@ -8,6 +8,7 @@
     inputs.codex-capacity-proxy.nixosModules.default
     ../../optional/acme-certificates.nix
     ../../optional/bitmagnet.nix
+    ./archivebox.nix
   ];
 
   services = {
