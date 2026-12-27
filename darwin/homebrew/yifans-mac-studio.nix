@@ -12,5 +12,6 @@ in
         "kicad" # Electronics design automation
         "lm-studio" # Local LLM runner
         "orbstack" # Docker/Linux VM alternative
+        "wechat" # Required by wechat-sync
       ];
   }
