@@ -34,6 +34,7 @@
     after = ["network-online.target"];
     serviceConfig = {
       Type = "oneshot";
+      Environment = "RESTIC_CACHE_DIR=/root/.cache/restic";
       EnvironmentFile = "/home/${username}/.config/restic/env";
       ExecStart = "${lib.getExe pkgs.restic} backup --exclude-file /etc/restic/exclude.txt /";
     };
