@@ -36,10 +36,6 @@
 
   services.restic-115 = {
     enable = true;
-    # SeaORM's SQLite backend links against the system library on 26.11.
-    package = inputs.restic-115.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
-      buildInputs = old.buildInputs ++ [pkgs.sqlite];
-    });
     instances.pool0-restic = {
       accessTokenFile = "/run/agenix/restic-115-access-token";
       refreshTokenFile = "/run/agenix/restic-115-refresh-token";

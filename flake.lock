@@ -1386,11 +1386,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1786183950,
-        "narHash": "sha256-XjZEv0y8LA/hjp20YvKUXZoBuvBLkAX7FaKTIAMlLqg=",
+        "lastModified": 1798394100,
+        "narHash": "sha256-JUwBhEH/K/jfYHosdfLtQXL/jXcsA9g+4Q/PqjcyVfc=",
         "owner": "gaoyifan",
         "repo": "restic-115",
-        "rev": "6328d130bdc2258551f0d938f08fa8c1d30b8b5d",
+        "rev": "a9e2aa9a094cdc7c85b43476c5e88fd4dd66f8a5",
         "type": "github"
       },
       "original": {
