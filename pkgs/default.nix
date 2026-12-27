@@ -40,7 +40,6 @@ rec {
   honcho-plugin = import ./honcho-plugin.nix {inherit pkgs;};
 }
 // pkgs.lib.optionalAttrs pkgs.stdenv.isLinux {
-  headscale-release = pkgs.callPackage ./headscale-release.nix {};
   orcad = pkgs.callPackage ./orcad.nix {};
   x11vnc-utf8 = import ./x11vnc-utf8.nix {inherit pkgs;};
   selkies = import ./selkies.nix {inherit pkgs;};
@@ -59,6 +58,7 @@ rec {
 }
 // pkgs.lib.optionalAttrs (pkgs.stdenv.hostPlatform.system == "x86_64-linux") {
   blender-bin = import ./blender-bin.nix {inherit pkgs;};
+  headscale-release = pkgs.callPackage ./headscale-release.nix {};
 }
 // pkgs.lib.optionalAttrs (builtins.elem pkgs.stdenv.hostPlatform.system ["x86_64-linux" "aarch64-darwin"]) {
   greenbubbles = import ./greenbubbles.nix {inherit pkgs;};

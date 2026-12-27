@@ -2,13 +2,14 @@
   self,
   inputs,
   nixpkgs,
+  forAllSystems,
   pkgsFor,
   overlay,
   deploy-rs,
   ...
 }: {
   checks = let
-    deployChecks = builtins.mapAttrs (_system: deployLib: deployLib.deployChecks self.deploy) deploy-rs.lib;
+    deployChecks = forAllSystems (system: deploy-rs.lib.${system}.deployChecks self.deploy);
     x86Pkgs = (pkgsFor "x86_64-linux").extend overlay;
     secretsSwitchCheck = pkgs: let
       hasRealFiles = builtins.pathExists ../secrets/files/.gitkeep;
