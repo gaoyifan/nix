@@ -760,10 +760,10 @@
         "type": "github"
       }
     },
-    "home-manager_2": {
+    "home-manager-intel": {
       "inputs": {
         "nixpkgs": [
-          "nixpkgs"
+          "nixpkgs-intel-darwin"
         ]
       },
       "locked": {
@@ -777,6 +777,27 @@
       "original": {
         "owner": "nix-community",
         "ref": "release-26.05",
+        "repo": "home-manager",
+        "type": "github"
+      }
+    },
+    "home-manager_2": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798379587,
+        "narHash": "sha256-j0uGuRRORJIchOcBw1/06AR+0T2idoqSL1+RKg534Ok=",
+        "owner": "nix-community",
+        "repo": "home-manager",
+        "rev": "c122f642a321c80f75ddc9d0748c347c5c77b03c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "ref": "release-26.11",
         "repo": "home-manager",
         "type": "github"
       }
@@ -854,11 +875,11 @@
         "spectrum": "spectrum"
       },
       "locked": {
-        "lastModified": 1790526615,
-        "narHash": "sha256-33a6iTG1uFv12/zV8yo5VvdpftMNQms6TIHhMCVN6zE=",
+        "lastModified": 1798140963,
+        "narHash": "sha256-GwexaK7LLtI1jiKCI2K31xhmishSUhwZUXqPcvJS9ng=",
         "owner": "microvm-nix",
         "repo": "microvm.nix",
-        "rev": "81f70a2002254f75b572fc34c55e7df16e9bb176",
+        "rev": "2439516f8a0021296b2ffc10d5cd67f984263ae8",
         "type": "github"
       },
       "original": {
@@ -949,6 +970,27 @@
       "inputs": {
         "nixpkgs": [
           "nixpkgs-darwin"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797825989,
+        "narHash": "sha256-xLYTpGx/iC9bLz49FZn+mcreiFevgASLvqthXMpLkuE=",
+        "owner": "LnL7",
+        "repo": "nix-darwin",
+        "rev": "3b80bdb26e9ddd3fdf7490a9f5c6df329ab326b0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "LnL7",
+        "ref": "nix-darwin-26.11",
+        "repo": "nix-darwin",
+        "type": "github"
+      }
+    },
+    "nix-darwin-intel": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs-intel-darwin"
         ]
       },
       "locked": {
@@ -1054,23 +1096,23 @@
         "type": "github"
       }
     },
-    "nixpkgs-2611": {
+    "nixpkgs-darwin": {
       "locked": {
-        "lastModified": 1797808816,
-        "narHash": "sha256-vJFigjmXHH8iHNqF5rExgZeRZktXNgyxaGLo+jFnY28=",
+        "lastModified": 1798158417,
+        "narHash": "sha256-bam+yIbyNpvL6+yS/dafvSFCTXcjtt8KUwcC4wGIJeM=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "1fbe61b5b2777efca71359c92e61e1a638760997",
+        "rev": "7149093d3898fcf6ccc3231c291c30b3a51e6959",
         "type": "github"
       },
       "original": {
         "owner": "nixos",
-        "ref": "nixos-26.11",
+        "ref": "nixpkgs-26.11",
         "repo": "nixpkgs",
         "type": "github"
       }
     },
-    "nixpkgs-darwin": {
+    "nixpkgs-intel-darwin": {
       "locked": {
         "lastModified": 1792444834,
         "narHash": "sha256-T35q6VTR9qk5mWatuOw+dtY2mRpxl0ha0cCL+Yfm1ds=",
@@ -1088,16 +1130,16 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1792503283,
-        "narHash": "sha256-vhe2jyvRCgufWPqDuDq1S3t3ypE+ka46IFutV02xKso=",
+        "lastModified": 1798352418,
+        "narHash": "sha256-HyxoX4B6qSi9OVwY6Pu7vbnonVWqjkEUvfUGelIZ3W8=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "cd4ea8d57de16f4810bc5f14207bac45fbf19f67",
+        "rev": "6aa7b2cef3e53e8098d6f01a7dc8f54b350f4957",
         "type": "github"
       },
       "original": {
         "owner": "nixos",
-        "ref": "nixos-26.05",
+        "ref": "nixos-26.11",
         "repo": "nixpkgs",
         "type": "github"
       }
@@ -1395,14 +1437,16 @@
         "github-backup": "github-backup",
         "hermes-agent": "hermes-agent",
         "home-manager": "home-manager_2",
+        "home-manager-intel": "home-manager-intel",
         "lark-cli-src": "lark-cli-src",
         "loft": "loft",
         "microvm": "microvm",
         "nix-darwin": "nix-darwin",
+        "nix-darwin-intel": "nix-darwin-intel",
         "nixos-images": "nixos-images",
         "nixpkgs": "nixpkgs_2",
-        "nixpkgs-2611": "nixpkgs-2611",
         "nixpkgs-darwin": "nixpkgs-darwin",
+        "nixpkgs-intel-darwin": "nixpkgs-intel-darwin",
         "open-kimi-ppt-skill": "open-kimi-ppt-skill",
         "osxphotos-src": "osxphotos-src",
         "phoneputer": "phoneputer",
@@ -1525,15 +1569,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1780677567,
-        "narHash": "sha256-8u1EEEtbJtMDxlEiG47FuNv0oM8RioNDs00SWnlqIAM=",
+        "lastModified": 1797854725,
+        "narHash": "sha256-NoGpMNOS3Fv+VhqXfSKkcdOZ7GhlFzW0YTgNENOqlok=",
         "owner": "numtide",
         "repo": "system-manager",
-        "rev": "96f724be6f1411286e8ad0202e3e624c10116a6d",
+        "rev": "bb2d31bcb41516e7bdb60c4246283f291946118e",
         "type": "github"
       },
       "original": {
         "owner": "numtide",
+        "ref": "release-26.11",
         "repo": "system-manager",
         "type": "github"
       }

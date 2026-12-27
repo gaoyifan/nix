@@ -31,8 +31,6 @@
         [
           ../system-manager/nix.nix
           ../system-manager/tailscale.nix
-          # system-manager imports NixOS nginx without the full NixOS module list.
-          "${nixpkgs}/nixos/modules/security/dhparams.nix"
           ({pkgs, ...}: {
             nixpkgs.hostPlatform = system;
             nixpkgs.config.allowUnfree = true;

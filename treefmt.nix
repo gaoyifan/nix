@@ -26,7 +26,11 @@
     actionlint.includes = lib.mkForce [".github/workflows/*.yml" ".github/workflows/*.yaml"];
     just.includes = lib.mkForce ["justfile" "Justfile"];
     prettier.includes = lib.mkForce ["*.json" "*.yaml" "*.yml"];
-    ruff-check.includes = lib.mkForce ["*.py"];
+    ruff-check = {
+      includes = lib.mkForce ["*.py"];
+      # Keep the lint rules used before Ruff expanded its defaults.
+      options = lib.mkAfter ["--select" "E4,E7,E9,F"];
+    };
     ruff-format.includes = lib.mkForce ["*.py"];
     rubocop = {
       includes = lib.mkForce ["*.rb"];

@@ -30,9 +30,10 @@
       reportlab
     ]));
   # yt-dlp's EJS solver requires Node 22 or newer; Bookworm provides Node 18.
+  nodejsVersion = "22.24.0";
   nodejsBinary = pkgs.fetchurl {
-    url = "https://nodejs.org/dist/v${pkgs.nodejs_22.version}/node-v${pkgs.nodejs_22.version}-linux-x64.tar.xz";
-    hash = "sha256-30UK+JJhEV75+eODDD7rLMkhO2PHILGvYjy13L4uAt4=";
+    url = "https://nodejs.org/dist/v${nodejsVersion}/node-v${nodejsVersion}-linux-x64.tar.xz";
+    hash = "sha256-2X9s89zaiqyEAf/BaLDmtt67OHoQgWdS5A5LyI3jP6I=";
   };
   transcriptionScripts = ../../../../optional/hermes-nspawn/skills/audio-transcription/scripts;
   officeKitPptx = pkgs.fetchFromGitHub {

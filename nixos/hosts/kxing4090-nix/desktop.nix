@@ -1,20 +1,15 @@
 {
   config,
-  inputs,
   lib,
   pkgs,
   username,
   ...
 }: let
   desktopGPU = "/dev/dri/renderD128";
-  pkgs2611 = import inputs.nixpkgs-2611 {
-    inherit (pkgs.stdenv.hostPlatform) system;
-    config.allowUnfree = true;
-  };
 in {
   environment.systemPackages = [
     pkgs.blender-bin
-    pkgs2611.chatgpt
+    pkgs.chatgpt
   ];
 
   fonts = {

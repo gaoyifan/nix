@@ -13,10 +13,18 @@
   };
 
   inputs = {
-    # Keep the system on 26.05. ChatGPT for Linux needs a newer nixpkgs.
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
-    nixpkgs-darwin.url = "github:nixos/nixpkgs/nixpkgs-26.05-darwin";
-    nixpkgs-2611.url = "github:nixos/nixpkgs/nixos-26.11";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
+    nixpkgs-darwin.url = "github:nixos/nixpkgs/nixpkgs-26.11";
+    # Intel Darwin support ends with 26.05. Only Hackintosh uses these inputs.
+    nixpkgs-intel-darwin.url = "github:nixos/nixpkgs/nixpkgs-26.05-darwin";
+    nix-darwin-intel = {
+      url = "github:LnL7/nix-darwin/nix-darwin-26.05";
+      inputs.nixpkgs.follows = "nixpkgs-intel-darwin";
+    };
+    home-manager-intel = {
+      url = "github:nix-community/home-manager/release-26.05";
+      inputs.nixpkgs.follows = "nixpkgs-intel-darwin";
+    };
     systems.url = "github:nix-systems/default";
 
     findmy-history = {
@@ -61,7 +69,7 @@
     };
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -76,7 +84,7 @@
     };
 
     nix-darwin = {
-      url = "github:LnL7/nix-darwin/nix-darwin-26.05";
+      url = "github:LnL7/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs-darwin";
     };
 
@@ -160,7 +168,7 @@
     };
 
     system-manager = {
-      url = "github:numtide/system-manager";
+      url = "github:numtide/system-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-compat.follows = "flake-compat";
       inputs.userborn.follows = "userborn";

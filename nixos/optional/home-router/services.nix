@@ -57,12 +57,16 @@ in {
     (lib.mkIf cfg.avahi.enable {
       services.avahi = {
         enable = true;
-        allowInterfaces = cfg.internalInterfaces;
-        ipv6 = false;
-        reflector = true;
-        publish = {
-          enable = true;
-          addresses = true;
+        settings = {
+          server = {
+            allow-interfaces = cfg.internalInterfaces;
+            use-ipv6 = false;
+          };
+          reflector.enable-reflector = true;
+          publish = {
+            disable-publishing = false;
+            publish-addresses = true;
+          };
         };
       };
     })

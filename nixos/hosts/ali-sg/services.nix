@@ -1,6 +1,6 @@
 {...}: {
   services = {
-    journald.extraConfig = "SystemMaxUse=256M";
+    journald.settings.Journal.SystemMaxUse = "256M";
     nginx = {
       enable = true;
       virtualHosts = {

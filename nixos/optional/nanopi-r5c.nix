@@ -56,7 +56,7 @@
     options = ["compress=zstd:3"];
   };
 
-  services.journald.storage = "volatile";
+  services.journald.settings.Journal.Storage = "volatile";
 
   image.baseName = config.networking.hostName;
   sdImage = {

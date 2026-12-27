@@ -53,7 +53,7 @@
         }
     )
     // {
-      Hackintosh = nix-darwin.lib.darwinSystem {
+      Hackintosh = inputs.nix-darwin-intel.lib.darwinSystem {
         specialArgs = {inherit inputs username;};
         modules = [
           {
@@ -67,7 +67,7 @@
             ];
           }
           ../darwin/hackintosh.nix
-          home-manager.darwinModules.home-manager
+          inputs.home-manager-intel.darwinModules.home-manager
           ({pkgs, ...}: {
             home-manager = {
               useGlobalPkgs = true;

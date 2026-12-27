@@ -38,14 +38,7 @@
     }
   ];
 
-  services = {
-    timesyncd = {
-      extraConfig = ''
-        [Time]
-        SaveIntervalSec=15min
-      '';
-    };
-  };
+  services.timesyncd.settings.Time.SaveIntervalSec = "15min";
 
   nix.settings = {
     min-free = 1024 * 1024 * 1024;

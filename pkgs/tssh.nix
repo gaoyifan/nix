@@ -1,5 +1,5 @@
 {pkgs}:
-pkgs.buildGo125Module rec {
+pkgs.buildGoModule rec {
   pname = "tssh";
   version = "0.1.25-unstable-2026-06-29";
 
