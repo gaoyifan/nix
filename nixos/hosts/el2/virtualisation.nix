@@ -207,13 +207,6 @@ in {
       memory = "16GiB";
     };
 
-    instances.debian41 = legacyVm {
-      macAddress = "BC:24:11:6D:1C:82";
-      rootSize = "100GiB";
-      cpu = "40";
-      memory = "32GiB";
-    };
-
     instances.xuhao = {
       image = "debian/13/cloud";
       vlan = 642;

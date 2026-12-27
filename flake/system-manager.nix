@@ -7,15 +7,12 @@
   ...
 }: let
   resticBackupHosts = [
-    "debian41"
     "debian22"
     "misc0-61"
     "misc0-sz"
   ];
   tailscaleUserspaceHosts = [
     "debian22"
-    "debian40"
-    "debian41"
     "debian42"
   ];
   systemManagerHosts = nixpkgs.lib.unique (resticBackupHosts ++ tailscaleUserspaceHosts);
