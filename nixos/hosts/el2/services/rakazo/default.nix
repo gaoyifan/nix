@@ -22,10 +22,7 @@
     };
     services.tailscale.serve.services.rakazo = {
       advertised = true;
-      certificate = {
-        certFile = "${config.services.acmeCertificates.directory}/yfgao/fullchain.pem";
-        keyFile = "${config.services.acmeCertificates.directory}/yfgao/privkey.pem";
-      };
+      inherit (config.services.acmeCertificates) certificate;
       tlsEndpoints."tcp:443" = "http://100.64.2.81:5173";
     };
   };

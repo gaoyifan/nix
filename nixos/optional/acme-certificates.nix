@@ -52,6 +52,16 @@ in {
       description = "Runtime checkout of the ACME certificate repository.";
     };
 
+    certificate = lib.mkOption {
+      type = lib.types.attrsOf lib.types.nonEmptyStr;
+      readOnly = true;
+      default = {
+        certFile = "${cfg.directory}/yfgao/fullchain.pem";
+        keyFile = "${cfg.directory}/yfgao/privkey.pem";
+      };
+      description = "Runtime paths to the shared yfgao certificate chain and private key.";
+    };
+
     restartServices = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [];

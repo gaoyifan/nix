@@ -7,7 +7,6 @@
 }: let
   cfg = config.services.orcad;
   hostname = "${cfg.tailscaleServiceName}.ts.gaof.net";
-  certDir = "${config.services.acmeCertificates.directory}/yfgao";
 in {
   imports = [./acme-certificates.nix];
 
@@ -24,10 +23,7 @@ in {
     };
     services.tailscale.serve.enable = true;
     services.tailscale.serve.services.${cfg.tailscaleServiceName} = {
-      certificate = {
-        certFile = "${certDir}/fullchain.pem";
-        keyFile = "${certDir}/privkey.pem";
-      };
+      inherit (config.services.acmeCertificates) certificate;
       tlsEndpoints."tcp:443" = "http://127.0.0.1:6768";
     };
 

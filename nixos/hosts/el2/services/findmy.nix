@@ -3,9 +3,7 @@
   inputs,
   lib,
   ...
-}: let
-  certDirectory = "${config.services.acmeCertificates.directory}/yfgao";
-in {
+}: {
   imports = [inputs.findmy-history.nixosModules.default];
 
   services.findmy = {
@@ -22,10 +20,7 @@ in {
   };
 
   services.tailscale.serve.services.findmy = {
-    certificate = {
-      certFile = "${certDirectory}/fullchain.pem";
-      keyFile = "${certDirectory}/privkey.pem";
-    };
+    inherit (config.services.acmeCertificates) certificate;
     tlsEndpoints."tcp:443" = "http://127.0.0.1:8787";
   };
 }

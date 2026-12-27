@@ -5,7 +5,6 @@
 }: let
   cfg = config.services.codex-api;
   weeklyLimitOverrides = import (config.services.secrets.filesDir + "/nixos/somo-minisforum/codex-api-weekly-limits.nix");
-  certDir = "${config.services.acmeCertificates.directory}/yfgao";
   port = "3002";
 in {
   imports = [../../optional/codex-api.nix];
@@ -26,10 +25,7 @@ in {
     services.tailscale.serve = {
       enable = true;
       services.codex-api = {
-        certificate = {
-          certFile = "${certDir}/fullchain.pem";
-          keyFile = "${certDir}/privkey.pem";
-        };
+        inherit (config.services.acmeCertificates) certificate;
         tlsEndpoints."tcp:443" = "http://127.0.0.1:${port}";
       };
     };
