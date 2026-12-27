@@ -1,5 +1,7 @@
 {
+  config,
   inputs,
+  lib,
   pkgs,
   username,
   ...
@@ -80,14 +82,20 @@ in {
     ];
   };
 
+  age.secrets.selkies-password = lib.mkIf config.services.secrets.hasRealFiles {
+    file = config.services.secrets.filesDir + "/nixos/kxing4090-nix/selkies-password.age";
+    owner = username;
+  };
+
   systemd.user.services.selkies = {
     description = "Selkies remote desktop";
     unitConfig.ConditionUser = username;
+    restartTriggers = lib.optional config.services.secrets.hasRealFiles config.age.secrets.selkies-password.file;
     wantedBy = ["gnome-session.target"];
     partOf = ["gnome-session.target"];
     after = ["org.gnome.Shell@user.service"];
     environment = {
-      SELKIES_BASIC_AUTH_PASSWORD_FILE = "%h/.config/selkies/password";
+      SELKIES_BASIC_AUTH_PASSWORD_FILE = "/run/agenix/selkies-password";
       SELKIES_ENCODE_DRI = desktopGPU;
       SELKIES_RENDER_DRI = desktopGPU;
     };

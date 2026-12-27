@@ -12,7 +12,7 @@
   rootfs = config.mobile.generatedFilesystems.rootfs;
   compression = "zstd:3";
 in {
-  imports = [./selkies.nix];
+  imports = [inputs.agenix.nixosModules.default ./selkies.nix];
   # The upstream 720p ceiling works around undersized capture buffers.
   disabledModules = [(mobileNixos + "/devices/oneplus-enchilada/video-codec.nix")];
 
