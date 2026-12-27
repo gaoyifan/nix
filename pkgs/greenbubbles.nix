@@ -57,6 +57,8 @@ in
 
       sourceRoot = "source/Native/GreenBubbles";
       cargoHash = "sha256-1mDBTvsYNmaNeaehACtZrK9IiUJdECv4blULovV988o=";
+      # The WeChat reader needs rusqlite's bundled SQLCipher build.
+      dontCargoUseSystemLibs = true;
       nativeBuildInputs = [pkgs.rustPlatform.bindgenHook];
       buildInputs = [pkgs.openssl];
       env = {

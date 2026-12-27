@@ -2,6 +2,7 @@
   config,
   inputs,
   lib,
+  pkgs,
   username,
   ...
 }: let
@@ -32,7 +33,15 @@ in {
   };
 
   config = lib.mkMerge [
-    {services.codex-api.enable = lib.mkDefault config.services.secrets.hasRealFiles;}
+    {
+      services.codex-api = {
+        enable = lib.mkDefault config.services.secrets.hasRealFiles;
+        package = inputs.codex-api.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
+          nativeBuildInputs = old.nativeBuildInputs ++ [pkgs.pkg-config];
+          buildInputs = old.buildInputs ++ [pkgs.aws-lc pkgs.sqlite];
+        });
+      };
+    }
 
     # The upstream module puts the package in the closure when enabled.
     (lib.mkIf (!cfg.enable) {system.extraDependencies = [cfg.package];})
