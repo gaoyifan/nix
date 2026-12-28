@@ -12,6 +12,22 @@ in {
 
   services.zfsMonitoring.enable = true;
 
+  # smartctl_exporter 0.15.0 returns HTTP 500 on SAS verify counters (upstream #397).
+  nixpkgs.overlays = [
+    (_: prev: {
+      prometheus-smartctl-exporter = prev.prometheus-smartctl-exporter.overrideAttrs (old: {
+        patches =
+          (old.patches or [])
+          ++ [
+            (prev.fetchpatch {
+              url = "https://github.com/prometheus-community/smartctl_exporter/commit/93a8b0a3a915d4eeee0435549366600846c4c3ae.patch";
+              hash = "sha256-bJbgu+/QFkzuKs7qwOIcAgqbSxDtsssgEDDxiL5z86I=";
+            })
+          ];
+      });
+    })
+  ];
+
   systemd.tmpfiles.rules = ["d ${metricsDirectory} 0755 root root -"];
   systemd.services.sas-errors = {
     description = "Collect SAS disk and link error counters";
