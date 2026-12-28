@@ -7,14 +7,10 @@
   ...
 }: let
   resticBackupHosts = [
-    "debian22"
     "misc0-61"
     "misc0-sz"
   ];
-  tailscaleUserspaceHosts = [
-    "debian22"
-    "debian42"
-  ];
+  tailscaleUserspaceHosts = ["debian42"];
   systemManagerHosts = nixpkgs.lib.unique (resticBackupHosts ++ tailscaleUserspaceHosts);
   internalSubstitutersFor = hostname:
     import ../secrets/internal-substituters.nix {
