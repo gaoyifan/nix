@@ -1,13 +1,12 @@
 {
   config,
   lib,
-  options,
   pkgs,
   ...
 }: let
   cfg = config.networking.homeRouter;
   nylonUdpPort =
-    if lib.hasAttrByPath ["services" "nylon" "udpPort"] options && config.services.nylon.enable
+    if config.services.nylon.enable or false
     then config.services.nylon.udpPort
     else 6622;
   classification = cfg.egress.classification;

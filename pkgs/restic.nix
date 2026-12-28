@@ -1,7 +1,5 @@
 {pkgs}:
-pkgs.restic.overrideAttrs (_oldAttrs: {
-  pname = "restic";
-
+pkgs.restic.overrideAttrs {
   # Keep completion/manpage generation, but avoid wrapping restic with
   # openssh/rclone in PATH to keep the closure minimal.
   postInstall = pkgs.lib.optionalString (pkgs.stdenv.hostPlatform == pkgs.stdenv.buildPlatform) ''
@@ -11,4 +9,4 @@ pkgs.restic.overrideAttrs (_oldAttrs: {
     installShellCompletion --zsh restic.zsh
     installManPage *.1
   '';
-})
+}

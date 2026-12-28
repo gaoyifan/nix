@@ -1,13 +1,12 @@
 {
   config,
   lib,
-  options,
   ...
 }: let
   cfg = config.networking.edgeFirewall;
   types = lib.types;
-  homeRouterEnabled = lib.hasAttrByPath ["networking" "homeRouter" "enable"] options && config.networking.homeRouter.enable;
-  nylonEnabled = lib.hasAttrByPath ["services" "nylon" "enable"] options && config.services.nylon.enable;
+  homeRouterEnabled = config.networking.homeRouter.enable or false;
+  nylonEnabled = config.services.nylon.enable or false;
   trustedInterfaces =
     lib.optionals config.services.tailscale.enable ["tailscale0"]
     ++ lib.optionals nylonEnabled ["nylon0"]

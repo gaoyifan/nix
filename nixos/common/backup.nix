@@ -1,21 +1,13 @@
 {
   config,
   lib,
-  options,
   username,
   ...
 }: let
   cfg = config.services.resticBackup;
-  hasOption = path: lib.hasAttrByPath path options;
-  homeRouterEnabled =
-    hasOption ["networking" "homeRouter" "enable"]
-    && config.networking.homeRouter.enable;
-  incusVmsEnabled =
-    hasOption ["virtualisation" "incusVms" "enable"]
-    && config.virtualisation.incusVms.enable;
-  oobSshEnabled =
-    hasOption ["services" "oobSsh" "enable"]
-    && config.services.oobSsh.enable;
+  homeRouterEnabled = config.networking.homeRouter.enable or false;
+  incusVmsEnabled = config.virtualisation.incusVms.enable or false;
+  oobSshEnabled = config.services.oobSsh.enable or false;
   automaticPaths =
     lib.optionals homeRouterEnabled [
       "/var/lib/dnsmasq"
