@@ -2,6 +2,11 @@
   from = packagePath: {packagePath = lib.toList packagePath;};
   fromMany = packagePath: names:
     lib.genAttrs names (_: from packagePath);
+  greenbubblesDarwinTools = [
+    "greenbubbles-acquire"
+    "greenbubbles-discover"
+    "greenbubbles-history"
+  ];
   oneYearSeconds = 365 * 24 * 60 * 60;
   # cacheTtl controls the lazy wrapper's update interval in seconds (default: 3600).
   # Network diagnostics should run from the local cache during an outage.
@@ -117,12 +122,7 @@
       "ansible-test"
       "ansible-vault"
     ]
-    // fromMany "greenbubbles" [
-      "greenbubbles"
-      "greenbubbles-acquire"
-      "greenbubbles-discover"
-      "greenbubbles-history"
-    ]
+    // fromMany "greenbubbles" (["greenbubbles"] ++ greenbubblesDarwinTools)
     // fromMany "renameutils" [
       "deurlname"
       "icmd"
@@ -156,7 +156,11 @@
       in
         package != null && lib.meta.availableOn platform package
     )
-    appSpecs;
+    (
+      if platform.isDarwin
+      then appSpecs
+      else removeAttrs appSpecs greenbubblesDarwinTools
+    );
   resolvePackages = specs: packages:
     lib.mapAttrs (
       name: spec: lib.getAttrFromPath (packagePathOf name spec) packages
