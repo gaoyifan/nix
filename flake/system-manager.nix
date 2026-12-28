@@ -10,8 +10,6 @@
     "misc0-61"
     "misc0-sz"
   ];
-  tailscaleUserspaceHosts = ["debian42"];
-  systemManagerHosts = nixpkgs.lib.unique (resticBackupHosts ++ tailscaleUserspaceHosts);
   internalSubstitutersFor = hostname:
     import ../secrets/internal-substituters.nix {
       hostname = builtins.head (nixpkgs.lib.splitString "." hostname);
@@ -41,14 +39,6 @@ in {
       {
         default = mkSystemConfig system "default" [];
       }
-      // nixpkgs.lib.genAttrs systemManagerHosts (
-        host:
-          mkSystemConfig system host (
-            nixpkgs.lib.optional (builtins.elem host resticBackupHosts) ../system-manager/restic.nix
-            ++ nixpkgs.lib.optional (builtins.elem host tailscaleUserspaceHosts) {
-              services.tailscale.interfaceName = "userspace-networking";
-            }
-          )
-      )
+      // nixpkgs.lib.genAttrs resticBackupHosts (host: mkSystemConfig system host [../system-manager/restic.nix])
   );
 }
