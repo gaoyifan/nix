@@ -6,7 +6,6 @@ rec {
   agenix = inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default;
   lazyssh = import ./lazyssh.nix {inherit pkgs;};
   restic = import ./restic.nix {inherit pkgs;};
-  mcat = import ./mcat.nix {inherit pkgs;};
   agy = import ./antigravity-cli.nix {inherit pkgs;};
   copilot-cli = import ./copilot-cli.nix {inherit pkgs;};
   claude-code = import ./claude-code.nix {inherit pkgs;};
