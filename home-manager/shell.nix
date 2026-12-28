@@ -5,8 +5,7 @@
   ...
 }: let
   hasAtuinSecrets = config.services.secrets.atuin.available;
-  isDarwin = pkgs.stdenv.isDarwin;
-  isLinux = pkgs.stdenv.isLinux;
+  inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux;
   atuinPackage =
     if hasAtuinSecrets
     then
@@ -302,7 +301,7 @@ in {
 
     initContent = pkgs.lib.mkMerge [
       (pkgs.lib.mkBefore ''
-        ${lib.optionalString pkgs.stdenv.isDarwin ''
+        ${lib.optionalString isDarwin ''
           # Keep the prompt hostname independent of DHCP and reverse DNS.
           HOST="$(/usr/sbin/scutil --get LocalHostName 2>/dev/null || hostname -s)"
         ''}

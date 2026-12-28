@@ -221,7 +221,7 @@ in {
       appArgs = lib.optionalString (args != []) " ${lib.escapeShellArgs args}";
       cacheTtl = spec.cacheTtl or 3600;
       nixpkgsInput =
-        if pkgs.stdenv.isDarwin
+        if pkgs.stdenv.hostPlatform.isDarwin
         then "nixpkgs-darwin"
         else "nixpkgs";
       resolveExpression = ''

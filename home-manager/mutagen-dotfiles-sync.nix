@@ -6,7 +6,7 @@
   ...
 }: let
   cfg = config.services.mutagen.dotfileSync;
-  isDarwin = pkgs.stdenv.isDarwin;
+  inherit (pkgs.stdenv.hostPlatform) isDarwin;
   localPath = "${config.home.homeDirectory}/.syncd-dotfiles";
   stateDir = "${config.home.homeDirectory}/.local/state/mutagen-dotfiles-sync";
   specHashPath = "${stateDir}/spec-hash";

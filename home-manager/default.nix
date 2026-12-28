@@ -8,8 +8,7 @@
   osConfig ? null,
   ...
 }: let
-  isDarwin = pkgs.stdenv.isDarwin;
-  isLinux = pkgs.stdenv.isLinux;
+  inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux;
   isStandaloneLinux = isLinux && osConfig == null;
   rimeIce = pkgs.fetchFromGitHub {
     owner = "iDvel";

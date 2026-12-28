@@ -3,7 +3,7 @@
   lib,
   ...
 }: let
-  isDarwin = pkgs.stdenv.isDarwin;
+  inherit (pkgs.stdenv.hostPlatform) isDarwin;
 
   # Vim configuration (shared across platforms)
   vimConfig = pkgs.fetchFromGitHub {

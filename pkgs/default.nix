@@ -36,7 +36,7 @@ rec {
   honcho-ai = pkgs.callPackage ./honcho-ai.nix {};
   honcho-plugin = import ./honcho-plugin.nix {inherit pkgs;};
 }
-// pkgs.lib.optionalAttrs pkgs.stdenv.isLinux {
+// pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
   orcad = pkgs.callPackage ./orcad.nix {};
   x11vnc-utf8 = import ./x11vnc-utf8.nix {inherit pkgs;};
   selkies = import ./selkies.nix {inherit pkgs;};

@@ -10,7 +10,7 @@
   realSecretsDir = ./files;
   hasRealSecrets = (specialArgs.includeRepoSecrets or true) && builtins.pathExists (realSecretsDir + "/.gitkeep");
   hasRegisteredUserKey =
-    !pkgs.stdenv.isDarwin
+    !pkgs.stdenv.hostPlatform.isDarwin
     || darwinHost == "yifans-mba-2022";
   hasAtuinSecrets =
     hasRealSecrets
@@ -63,7 +63,7 @@ in {
   };
 
   config = lib.mkMerge [
-    (lib.mkIf (pkgs.stdenv.isDarwin && (hasAtuinSecrets || hasResticSecrets)) {
+    (lib.mkIf (pkgs.stdenv.hostPlatform.isDarwin && (hasAtuinSecrets || hasResticSecrets)) {
       # launchd ORs KeepAlive conditions, so agenix's additional
       # Crashed = false condition restarts the agent after successful exits.
       launchd.agents.activate-agenix.config = {

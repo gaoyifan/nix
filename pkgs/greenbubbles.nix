@@ -1,5 +1,5 @@
 {pkgs}: let
-  inherit (pkgs.stdenv) isDarwin;
+  inherit (pkgs.stdenv.hostPlatform) isDarwin;
   pname = "greenbubbles";
   version = "0.12.0";
   meta = {

@@ -38,7 +38,7 @@ in
     dontConfigure = true;
     dontBuild = true;
     # Stripping the macOS CLI invalidates the signature checked by the Chrome extension.
-    dontStrip = stdenv.isDarwin;
+    dontStrip = stdenv.hostPlatform.isDarwin;
 
     nativeBuildInputs =
       [pkgs.makeWrapper]

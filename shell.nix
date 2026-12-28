@@ -19,7 +19,7 @@ pkgs.mkShell {
       deploy-rs.packages.${pkgs.stdenv.hostPlatform.system}.deploy-rs
       home-manager.packages.${pkgs.stdenv.hostPlatform.system}.default
     ]
-    ++ pkgs.lib.optionals pkgs.stdenv.isDarwin [
+    ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
       nix-darwin.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
 }
