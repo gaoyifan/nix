@@ -31,9 +31,7 @@ rec {
   telegram-bot-api = import ./telegram-bot-api.nix {inherit pkgs;};
   qwen3-8-27b-awq-int4 = import ./qwen3-8-27b-awq-int4.nix {inherit pkgs;};
   whisper-large-v3-turbo = import ./whisper-large-v3-turbo.nix {inherit pkgs;};
-  lark-cli = import ./lark-cli.nix {inherit inputs pkgs;};
   node-docx = import ./node-docx.nix {inherit pkgs;};
-  agent-browser = import ./agent-browser.nix {inherit pkgs;};
   agentreach = import ./agentreach.nix {inherit pkgs;};
   honcho-ai = pkgs.callPackage ./honcho-ai.nix {};
   honcho-plugin = import ./honcho-plugin.nix {inherit pkgs;};

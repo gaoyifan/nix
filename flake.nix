@@ -206,11 +206,6 @@
       url = "github:NousResearch/hermes-agent/v1.1.1";
     };
 
-    lark-cli-src = {
-      url = "github:larksuite/cli";
-      flake = false;
-    };
-
     anthropic-skills = {
       url = "github:anthropics/skills";
       flake = false;

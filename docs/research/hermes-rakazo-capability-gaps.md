@@ -3,6 +3,7 @@
 本文记录实施前的调查状态。随后已完成长音频转录、Office/OCR 与文档 Skills、
 视频处理和 Codex CLI 的安装及部署；Codex 授权按用户要求暂不处理。
 实施与验证结果见 [Rakazo 部署记录](../rakazo-microvms.md#computer-tools-and-skills)。
+Hermes 后续已移除飞书 CLI 和配套技能，表中的飞书 CLI 仅记录调查时的环境。
 
 调查日期：2026-11-06。范围是本仓库**额外给 Hermes 加上的能力**，不做两款产品功能数量排名，也不将“Rakazo 未配置”写成“Rakazo 不支持”。Hermes 锁定 `b200f5bc60e31588ba2cb60e288029c4a54ba5fa`，Rakazo 锁定 `46e95fa8314324cbcf6e4e33c7ed06dbbc68b923`；本仓库部署基线为 `be88dfd`。
 

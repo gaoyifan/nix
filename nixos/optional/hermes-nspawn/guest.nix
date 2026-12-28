@@ -102,7 +102,6 @@
   managedSkills = pkgs.runCommand "hermes-managed-skills" {} ''
     mkdir -p $out
     cp -rL ${inputs.anthropic-skills}/skills/{docx,xlsx,pdf,pptx} $out/
-    cp -rL ${inputs.lark-cli-src}/skills/lark-* $out/
     cp -rL ${./skills/audio-transcription} $out/audio-transcription
     cp -rL ${inputs.open-kimi-ppt-skill}/skills/open-kimi-ppt $out/open-kimi-ppt
   '';
@@ -373,34 +372,6 @@ in {
     };
   };
 
-  systemd.services.lark-cli-init = {
-    description = "Configure Lark CLI for Hermes";
-    after = ["network-online.target"];
-    wants = ["network-online.target"];
-    unitConfig.RequiresMountsFor = "/run/hermes-secrets /var/lib/hermes";
-    environment = {
-      HOME = "/var/lib/hermes";
-      HERMES_HOME = "/var/lib/hermes/.hermes";
-      LARKSUITE_CLI_NO_SKILLS_NOTIFIER = "1";
-      LARKSUITE_CLI_NO_UPDATE_NOTIFIER = "1";
-    };
-    serviceConfig = {
-      Type = "oneshot";
-      RemainAfterExit = true;
-      User = "agent";
-      Group = "agent";
-      EnvironmentFile = "/run/hermes-secrets/.env";
-      UMask = "0077";
-    };
-    script = ''
-      printf '%s\n' "$LARK_APP_SECRET" | ${lib.getExe pkgs.lark-cli} config init \
-        --app-id "$LARK_APP_ID" \
-        --app-secret-stdin \
-        --brand feishu \
-        --force-init
-    '';
-  };
-
   systemd.services.hermes-terminal-image = {
     description = "Load the Hermes terminal image into Podman";
     unitConfig.RequiresMountsFor = "/var/lib/hermes";
@@ -455,14 +426,8 @@ in {
 
   systemd.services.hermes-agent = {
     restartTriggers = [config.environment.etc."hermes/config.yaml".source pkgs.honcho-plugin weixinChannelPlugin];
-    after = [
-      "hermes-terminal-image.service"
-      "lark-cli-init.service"
-    ];
-    requires = [
-      "hermes-terminal-image.service"
-      "lark-cli-init.service"
-    ];
+    after = ["hermes-terminal-image.service"];
+    requires = ["hermes-terminal-image.service"];
     unitConfig.RequiresMountsFor = "/run/hermes-secrets /var/lib/hermes";
     path = [config.virtualisation.podman.package];
     environment = {
@@ -484,14 +449,10 @@ in {
     wantedBy = ["multi-user.target"];
     after = [
       "hermes-terminal-image.service"
-      "lark-cli-init.service"
       "network-online.target"
     ];
     wants = ["network-online.target"];
-    requires = [
-      "hermes-terminal-image.service"
-      "lark-cli-init.service"
-    ];
+    requires = ["hermes-terminal-image.service"];
     unitConfig.RequiresMountsFor = "/run/hermes-secrets /var/lib/hermes";
     environment = {
       AGENT_BROWSER_EXECUTABLE_PATH = lib.getExe pkgs.chromium;

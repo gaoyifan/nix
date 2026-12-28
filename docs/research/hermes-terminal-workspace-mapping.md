@@ -1,5 +1,8 @@
 # Hermes terminal 共享工作区映射评估
 
+本文保留调研时的环境记录。当前部署已移除飞书 CLI 及其授权目录挂载，实际挂载清单见
+[`terminal.nix`](../../nixos/optional/hermes-nspawn/terminal.nix)。
+
 ## 结论
 
 **建议映射。** 对当前 `hermes-nspawn` 部署，应把 nspawn 实例内的
@@ -162,8 +165,6 @@ cwd 原样注册为 per-session override；terminal 创建时虽然已把宿主 
 volumes = [
   "${managedSkills}:${managedSkills}:ro"
   "/var/lib/hermes/workspace:/workspace"
-  "/var/lib/hermes/.lark-cli:/root/.lark-cli:idmap=uids=1000-0-1;gids=1000-0-1"
-  "/var/lib/hermes/.local/share/lark-cli:/root/.local/share/lark-cli:idmap=uids=1000-0-1;gids=1000-0-1"
 ];
 ```
 

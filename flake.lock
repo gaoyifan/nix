@@ -823,22 +823,6 @@
         "type": "github"
       }
     },
-    "lark-cli-src": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1784115626,
-        "narHash": "sha256-wTIAKTvwKLZjXSsjVYuP+VfYpcwf2qhzZo8lTuTp0Xk=",
-        "owner": "larksuite",
-        "repo": "cli",
-        "rev": "64caef1526e23892a64b765fe2fe420bcdfc74df",
-        "type": "github"
-      },
-      "original": {
-        "owner": "larksuite",
-        "repo": "cli",
-        "type": "github"
-      }
-    },
     "loft": {
       "inputs": {
         "devenv": "devenv",
@@ -1438,7 +1422,6 @@
         "hermes-agent": "hermes-agent",
         "home-manager": "home-manager_2",
         "home-manager-intel": "home-manager-intel",
-        "lark-cli-src": "lark-cli-src",
         "loft": "loft",
         "microvm": "microvm",
         "nix-darwin": "nix-darwin",

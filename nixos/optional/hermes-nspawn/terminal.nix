@@ -79,7 +79,6 @@
     pkgs.iproute2
     pkgs.iputils
     pkgs.jq
-    pkgs.lark-cli
     pkgs.libreoffice
     pkgs.netcat-openbsd
     pkgs.nix
@@ -133,8 +132,6 @@
         "AGENT_BROWSER_EXECUTABLE_PATH=${lib.getExe pkgs.chromium}"
         "FONTCONFIG_FILE=/etc/fonts/fonts.conf"
         "HERMES_HOME=/root/.hermes"
-        "LARKSUITE_CLI_NO_SKILLS_NOTIFIER=1"
-        "LARKSUITE_CLI_NO_UPDATE_NOTIFIER=1"
         "NODE_PATH=${pkgs.node-docx}/lib/node_modules"
         "PATH=${lib.makeBinPath packages}:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
         "SSL_CERT_FILE=${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"
@@ -147,8 +144,6 @@ in {
   volumes = [
     "${managedSkills}:${managedSkills}:ro"
     "/var/lib/hermes/workspace:/workspace"
-    "/var/lib/hermes/.lark-cli:/root/.lark-cli:idmap=uids=1000-0-1;gids=1000-0-1"
-    "/var/lib/hermes/.local/share/lark-cli:/root/.local/share/lark-cli:idmap=uids=1000-0-1;gids=1000-0-1"
     # Work around hermes-agent#81717 staging uploads under the host HERMES_HOME
     # while context-reference validation still exposes that host path to the
     # sandbox. Keep these in sync with tools.credential_files._CACHE_DIRS until

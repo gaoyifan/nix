@@ -106,15 +106,9 @@ in {
             set -euo pipefail
 
             newapi_token="$(tr -d '\r\n' < ${newApiTokenFile userName})"
-            lark_app_id="$(tr -d '\r\n' < /var/lib/hermes/lark_app_id)"
-            lark_app_secret="$(tr -d '\r\n' < /var/lib/hermes/lark_app_secret)"
 
             if [[ -z "$newapi_token" ]]; then
               echo "${containerName}: New API token is empty" >&2
-              exit 1
-            fi
-            if [[ -z "$lark_app_id" || -z "$lark_app_secret" ]]; then
-              echo "${containerName}: Lark credentials are empty" >&2
               exit 1
             fi
             install -d -o root -g root -m 0700 /var/lib/hermes/dashboard
@@ -149,8 +143,6 @@ in {
               'HERMES_DASHBOARD_BASIC_AUTH_USERNAME=agent' \
               "HERMES_DASHBOARD_BASIC_AUTH_PASSWORD=$dashboard_password" \
               "HERMES_DASHBOARD_BASIC_AUTH_SECRET=$dashboard_secret" \
-              "LARK_APP_ID=$lark_app_id" \
-              "LARK_APP_SECRET=$lark_app_secret" \
               > "$env_tmp"
             install -o root -g 1000 -m 0640 /dev/null "$honcho_config_tmp"
             jq \
