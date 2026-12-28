@@ -130,6 +130,7 @@
       wantedBy = ["multi-user.target"];
       requires = ["docker.service"];
       after = ["docker.service"];
+      path = [pkgs.docker pkgs.gawk];
       serviceConfig = {
         # First image pulls and migrations must not hold up VM boot readiness.
         RemainAfterExit = true;
@@ -139,9 +140,14 @@
         ExecStop = "${compose} stop";
       };
       script = ''
-        ${pkgs.docker}/bin/docker build --tag ${computer.imageRef} ${computer.buildContext}
+        docker build --tag ${computer.imageRef} ${computer.buildContext}
         ${compose} up -d --wait
         ${compose} exec -T --workdir /app/apps/api api node --import tsx publish-computer-skills.mjs /opt/rakazo/skills
+
+        # Docker lists newest first. Keep one unused build for rollback.
+        docker image ls localhost/rakazo-computer --format '{{.Containers}} {{.Repository}}:{{.Tag}}' \
+          | awk '$1 == 0 && ++unused > 1 { print $2 }' \
+          | xargs -r docker image rm --no-prune || echo "Failed to remove old Rakazo computer images" >&2
       '';
     };
 
