@@ -58,7 +58,6 @@ rec {
 }
 // pkgs.lib.optionalAttrs (pkgs.stdenv.hostPlatform.system == "x86_64-linux") {
   blender-bin = import ./blender-bin.nix {inherit pkgs;};
-  headscale-release = pkgs.callPackage ./headscale-release.nix {};
 }
 // pkgs.lib.optionalAttrs (builtins.elem pkgs.stdenv.hostPlatform.system ["x86_64-linux" "aarch64-darwin"]) {
   greenbubbles = import ./greenbubbles.nix {inherit pkgs;};

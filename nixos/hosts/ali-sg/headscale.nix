@@ -16,7 +16,6 @@ in {
 
   services.headscale = {
     enable = true;
-    package = pkgs.headscale-release;
     settings = {
       server_url = "https://${domain}";
       trusted_proxies = ["127.0.0.1/32"];
