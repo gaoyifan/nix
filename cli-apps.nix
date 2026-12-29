@@ -89,7 +89,10 @@
       reach = from "agentreach";
       redis-cli = from "redis";
       restic = {};
-      rsync = {preferWrapper = true;};
+      rsync = {
+        cacheTtl = oneYearSeconds;
+        preferWrapper = true;
+      };
       ruby = {};
       smartctl = from "smartmontools";
       socat = {cacheTtl = oneYearSeconds;};
