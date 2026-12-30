@@ -29,11 +29,22 @@ def summarize(report):
 
 def configure_osxphotos():
     import osxphotos
+    import Photos
     from osxphotos.photoexporter import PhotoExporter
     from osxphotos.photokit import LivePhotoAsset, PhotoLibrary
 
     if osxphotos.__version__ != "0.77.1":
-        raise RuntimeError("Revalidate the original Live Photo workaround before upgrading OSXPhotos")
+        raise RuntimeError("Revalidate Live Photo export before upgrading OSXPhotos")
+
+    def has_only_rendered_video(asset):
+        kinds = {resource.type() for resource in Photos.PHAssetResource.assetResourcesForAsset_(asset.phasset)}
+        return (
+            Photos.PHAssetResourceTypePhoto in kinds
+            and Photos.PHAssetResourceTypeFullSizePhoto in kinds
+            and Photos.PHAssetResourceTypeFullSizePairedVideo in kinds
+            and Photos.PHAssetResourceTypePairedVideo not in kinds
+            and Photos.PHAssetResourceTypeAdjustmentBasePairedVideo not in kinds
+        )
 
     class ArchivePhotoExporter(PhotoExporter):
         def _stage_missing_photos_for_export_helper(self, options):
@@ -45,12 +56,17 @@ def configure_osxphotos():
             return self._stage_photo_for_export_with_photokit(options=options)
 
         def _export(self, dest, filename, options):
-            if options.edited and self.photo.live_photo:
-                # Photos can turn Live off in an edit while retaining the original
-                # pair. Its current PhotoKit type, unlike the database's original
-                # Live flag, tells us whether an edited companion movie exists.
+            if not (options.live_photo and self.photo.live_photo and self.photo.hasadjustments):
+                return super()._export(dest, filename, options)
+
+            # A missing local movie can also mean optimized storage.
+            check_resources = self.photo.path and not self.photo.path_live_photo and self.photo.path_edited_live_photo
+            if options.edited or check_resources:
                 current = PhotoLibrary().fetch_uuid(self.photo.uuid)
-                if not isinstance(current, LivePhotoAsset):
+                if check_resources and has_only_rendered_video(current):
+                    # Keep the sole movie with its rendered still, even with Live turned off.
+                    options = replace(options, live_photo=options.edited)
+                elif options.edited and not isinstance(current, LivePhotoAsset):
                     options = replace(options, live_photo=False)
             return super()._export(dest, filename, options)
 

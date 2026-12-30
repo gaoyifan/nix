@@ -284,15 +284,14 @@ control Photos when fetching missing Live Photo originals. Keep `yifan` logged
 in so the Aqua LaunchAgent remains available. Worker logs go to
 `~/Library/Logs/icloud-photos-export.log`.
 
-Two narrowly scoped workarounds are pinned to OSXPhotos 0.77.1:
+Photos' AppleScript export retrieves missing Live Photo originals because
+OSXPhotos 0.77.1's PhotoKit exporter can return edited content for an original
+request. Other downloads use PhotoKit. Turning Live off normally keeps the
+original pair and exports the edited still.
 
-- Missing original Live Photo resources use Photos' original AppleScript
-  export, because the upstream PhotoKit Live exporter warns that an original
-  request can return edited content. Other resources, including edited Live
-  movies and missing burst members, use PhotoKit.
-- For edited Live Photos, the current PhotoKit type determines whether an
-  edited companion movie exists. Turning Live off produces a valid edited still,
-  not a missing edited video. The original image/video pair is still preserved.
+If PhotoKit lists only a rendered companion video, the archive keeps it with
+the edited still regardless of playback mode. A listed original that cannot
+be archived still fails the backup.
 
 Both routes run inside one OSXPhotos export with one report and one cleanup,
 followed by one rsync. Do not replace this worker with the bare CLI command or
@@ -343,7 +342,7 @@ just darwin
 
 Home Manager installs `icloud-photos-export` and `osxphotos` entrypoints backed
 by the Nix store. To update, change the pinned `osxphotos-src` revision and run
-`nix flake lock`, then revalidate the version-specific export workarounds. There
+`nix flake lock`, then revalidate original and edited Live Photo exports. There
 is no local Python dependency lock to regenerate. The build checks dependencies and
 native Photos/Objective-C imports; sample export tests still require the user's
 authorized GUI session.
