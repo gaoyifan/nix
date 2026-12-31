@@ -1,49 +1,58 @@
-# nv4090 用户容器
+# nv4090 Incus administration
 
-在宿主上以 Incus 管理员身份操作。所有实例使用本机 `default` 项目和
-`incusbr0`。宿主管理 SSH 使用 822，用户入口使用 2222。外部用户通过校园网或
-Tailscale 登录。用户无需宿主账号或 Incus 权限。仅向可信管理员授予
-`incus-admin`，该组可控制整个宿主。
+Connect to the host on SSH port 822. Run the Incus commands in this guide
+on the host as an Incus administrator. Grant membership in `incus-admin`
+only to trusted administrators. Members have full control of the host.
 
-宿主信任 `incusbr0`，虚拟机可以访问宿主上的监听服务。宿主禁止经
-`tailscale0` 双向转发。需要访问 Tailscale 网络的虚拟机可运行自己的客户端。
+Users connect through `incus-login` on port 2222 over the campus network or
+Tailscale. They need no host account or Incus permissions. Each user's VM
+is an unprivileged Incus system container in the local `default` project.
+The instance name must match the user's login name.
 
-## 创建 Ubuntu 用户
+## Create an Ubuntu VM
 
-省略 `-p` 时，Incus 自动应用 Ubuntu 用户模板 `default`。
-准备一把经本人核对的普通 OpenSSH 公钥。用登录名作为实例名，小写字母开头，
-只用小写字母、数字和短横线，末尾不能是短横线。不要使用 root 或系统账号。
+Replace `alice` with the username throughout this guide. Start the name with
+a lowercase letter and use only lowercase letters, digits and hyphens.
+Do not end the name with a hyphen or use `root` or a system account name.
+
+Save the user's OpenSSH public key as `alice.pub` and verify its fingerprint
+with the user. Omit `-p` to apply the `default` Ubuntu profile automatically.
 
 ```sh
+ssh-keygen -lf alice.pub
 incus launch ubuntu-lts-cloud alice -c user.ssh_key="$(cat alice.pub)"
 incus exec alice -- cloud-init status --wait --long
 incus exec alice -- ssh-keygen -lf /home/alice/.ssh/authorized_keys
 incus exec alice -- runuser -u alice -- nvidia-smi -L
 ```
 
-初始化通常需要等待软件包安装完成。排查失败时查看容器的
-`/var/log/cloud-init-output.log`。系统为 Ubuntu 26.04 LTS，使用独立的 UID/GID
-映射、容器内免密 sudo、共享 GPU 和嵌套支持。
-`default` 和 `nixos` 两个配置文件均限制每个容器最多使用 52 GiB 内存和额外
-16 GiB 交换空间。宿主的 64 GiB 交换空间由所有容器和宿主进程共享。
-没有独占显存和磁盘容量保证。独立网桥端口间禁止直连。容器共享宿主内核，
-只适用于可信用户。
+Wait for cloud-init to finish installing packages. Check that the installed
+key fingerprint matches the one you verified and that both GPUs appear.
+If initialization fails, inspect `/var/log/cloud-init-output.log` inside the VM.
 
-首次登录前，在宿主运行 `ssh-keygen -lf /var/lib/incus-login/host_ed25519.pub`
-核对入口指纹。客户端使用可达的宿主地址，例如在 Tailscale 中执行
+## Connect to a VM
+
+Before the first login, run `ssh-keygen -lf /var/lib/incus-login/host_ed25519.pub`
+on the host. Give the user the fingerprint so they can verify the gateway's
+host key. Users can run these commands on a client connected to Tailscale.
+On the campus network, substitute a reachable address for the hostname.
 
 ```sh
 ssh -p 2222 alice@nv4090.ts.gaof.net
 sftp -P 2222 alice@nv4090.ts.gaof.net
 ```
 
-VS Code Remote-SSH 使用 TCP 转发模式。容器无需启动 sshd。入口日志通过
-`journalctl -u 'incus-login@*'` 查询。
+Use TCP forwarding for VS Code Remote-SSH. The VM does not need to run `sshd`.
+Check gateway logs on the host with `journalctl -u 'incus-login@*'`.
 
-## 换钥和停用
+## Replace a user's SSH key
 
-网关每次登录读取容器里的 `~/.ssh/authorized_keys`。替换前核对新公钥。
-同步更新首次启动使用的配置，避免以后重新初始化时恢复旧钥。
+The gateway reads `~/.ssh/authorized_keys` inside the VM on every login.
+Verify the new key with the user. Update both the initial configuration and
+the live file so that reinitializing the VM cannot restore the old key.
+
+These commands replace **all keys** in the file with the contents of `new.pub`.
+Existing sessions stay connected.
 
 ```sh
 ssh-keygen -lf new.pub
@@ -51,26 +60,48 @@ incus config set alice user.ssh_key="$(cat new.pub)"
 incus exec alice -- runuser -u alice -- sh -c 'umask 077; cat > "$HOME/.ssh/authorized_keys.new" && mv "$HOME/.ssh/authorized_keys.new" "$HOME/.ssh/authorized_keys"' < new.pub
 ```
 
-换钥不终止已有会话。需要停用整个实例时执行
+## Disable a VM
+
+Disable automatic startup and stop the VM. This interrupts all jobs in the VM.
 
 ```sh
 incus config set alice boot.autostart=false
 incus stop alice
 ```
 
-## 恢复基础设施
+## Resources and isolation
 
-宿主 NixOS 提供 incus-login、匹配宿主驱动的只读 NVIDIA 用户态文件和
-`nixos` 配置文件。创建 NixOS 容器时显式指定 `-p nixos`。
+- The Ubuntu 26.04 LTS profile provides isolated UID/GID mappings, passwordless
+  sudo inside the VM, shared GPUs and support for nested containers.
+- The `default` and `nixos` profiles currently limit each VM to 52 GiB of RAM
+  and 16 GiB of swap. All VMs and host processes share 64 GiB of host swap.
+  GPU memory and disk space have no per-user reservations.
+- All VMs share the host kernel. Grant access only to trusted users.
+- All VMs use `incusbr0`. Isolated bridge ports cannot communicate directly.
+  The host trusts this bridge, so VMs can reach services listening on the host.
+- The host blocks forwarding in both directions through `tailscale0`. A VM
+  that needs Tailscale access can run its own Tailscale client.
 
-管理员可直接用 `incus profile edit default` 维护 Ubuntu 用户模板。
-以下命令仅用于在空环境中首次配置。已有实例时，修改 `default` 会影响所有使用它的容器。
+## Maintain profiles and restore the host
+
+NixOS manages `incus-login`, the `nixos` profile and the read-only NVIDIA
+user-space libraries and tools that match the host driver. Specify `-p nixos`
+when creating a NixOS instance.
+
+Use `incus profile edit default` to maintain the Ubuntu profile directly.
+Changes affect all instances using that profile.
+
+Run the following commands **only when setting up an empty Incus installation**.
 
 ```sh
 incus image copy images:ubuntu/26.04/cloud local: --alias ubuntu-lts-cloud --auto-update
 incus profile edit default < /etc/incus/default.yaml
 ```
 
-更新宿主驱动后，应在新内核模块已加载时重启使用这些挂载的 Ubuntu 容器，
-核对驱动版本。新增其他业务实例时注意，所有运行中的同名容器与账号均会进入
-incus-login 的认证范围。
+After a host driver update, wait until the new NVIDIA kernel module is loaded.
+Then restart the Ubuntu VMs that use the read-only mounts and check the driver
+version with `nvidia-smi` inside each VM.
+
+When adding a service instance, remember that `incus-login` accepts login
+attempts for any running instance with a matching local username. Review that
+account's authorized keys before exposing the instance to users.
