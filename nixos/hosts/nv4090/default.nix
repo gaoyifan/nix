@@ -6,6 +6,7 @@
 }: {
   imports = [
     ../../optional/bare-metal.nix
+    ../../optional/edge-firewall.nix
     ../../optional/nvidia-4090.nix
     ./disk-config.nix
     ./incus-login.nix
@@ -51,7 +52,13 @@
     hostName = nixosConfigurationName;
     useNetworkd = true;
     useDHCP = false;
-    nftables.enable = true;
+    edgeFirewall = {
+      enable = true;
+      blockTailscaleForwarding = true;
+      extraTrustedInterfaces = ["incusbr0"];
+      # Keep isolated bridge ports from reaching each other through the host.
+      extraForwardRules = [''iifname "incusbr0" oifname "incusbr0" drop''];
+    };
   };
   systemd.network.networks."10-uplink" = {
     matchConfig.MACAddress = "3c:ec:ef:ab:59:ce";

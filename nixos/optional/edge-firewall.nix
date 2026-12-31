@@ -7,8 +7,9 @@
   types = lib.types;
   homeRouterEnabled = config.networking.homeRouter.enable or false;
   nylonEnabled = config.services.nylon.enable or false;
+  tailscaleInterface = config.services.tailscale.interfaceName;
   trustedInterfaces =
-    lib.optionals config.services.tailscale.enable ["tailscale0"]
+    lib.optionals config.services.tailscale.enable [tailscaleInterface]
     ++ lib.optionals nylonEnabled ["nylon0"]
     ++ lib.optionals homeRouterEnabled config.networking.homeRouter.internalInterfaces
     ++ cfg.extraTrustedInterfaces;
@@ -46,6 +47,8 @@
 in {
   options.networking.edgeFirewall = {
     enable = lib.mkEnableOption "default-deny edge firewall";
+
+    blockTailscaleForwarding = lib.mkEnableOption "blocking forwarded traffic to and from the Tailscale interface, including established connections";
 
     extraTrustedInterfaces = lib.mkOption {
       type = types.listOf types.str;
@@ -105,6 +108,10 @@ in {
 
         chain forward {
           type filter hook forward priority filter; policy drop;
+          ${lib.optionalString cfg.blockTailscaleForwarding ''
+          iifname "${tailscaleInterface}" drop
+          oifname "${tailscaleInterface}" drop
+        ''}
           ct state established,related accept
           ${extraForwardRules}
           ${lib.optionalString config.virtualisation.docker.enable ''

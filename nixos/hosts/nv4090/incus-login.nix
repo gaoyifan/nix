@@ -23,32 +23,10 @@ in {
     ${pkgs.patchelf}/bin/patchelf --remove-rpath --set-interpreter /lib64/ld-linux-x86-64.so.2 "$out"
   '';
 
-  networking.firewall = {
-    interfaces = {
-      incusbr0 = {
-        allowedTCPPorts = [53];
-        allowedUDPPorts = [53 67 547];
-      };
-      tailscale0.allowedTCPPorts = [2222];
-    };
-    extraInputRules = ''
-      iifname "eno1" ip saddr { ${lib.concatStringsSep ", " campus} } tcp dport 2222 accept
-      iifname "eno1" ip6 saddr 2001:da8:d800::/48 tcp dport 2222 accept
-    '';
-  };
-  networking.nftables.tables.incus-users = {
-    family = "inet";
-    content = ''
-      chain input {
-        type filter hook input priority filter - 1; policy accept;
-        iifname "incusbr0" tcp dport { 822, 2222 } drop
-      }
-      chain forward {
-        type filter hook forward priority filter - 1; policy accept;
-        iifname "incusbr0" oifname "incusbr0" drop
-      }
-    '';
-  };
+  networking.edgeFirewall.extraInputRules = [
+    ''iifname "eno1" ip saddr { ${lib.concatStringsSep ", " campus} } tcp dport 2222 accept''
+    ''iifname "eno1" ip6 saddr 2001:da8:d800::/48 tcp dport 2222 accept''
+  ];
 
   systemd.services.incus-login-key = {
     description = "Create the persistent SSH host key for incus-login";
