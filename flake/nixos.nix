@@ -72,6 +72,7 @@
     misc1-sh = mkHost "x86_64-linux" [../nixos/hosts/misc1-sh];
     nfs = mkHost "x86_64-linux" [../nixos/hosts/nfs];
     nixos-orbstack = mkHost "aarch64-linux" [../nixos/hosts/nixos-orbstack];
+    nv4090 = mkHost "x86_64-linux" [../nixos/hosts/nv4090];
     oracle = mkHost "x86_64-linux" [../nixos/hosts/oracle];
     oracle2 = mkHost "aarch64-linux" [../nixos/hosts/oracle2];
     oracle3 = mkHost "x86_64-linux" [../nixos/hosts/oracle3 ../nixos/hosts/oracle3/services.nix];

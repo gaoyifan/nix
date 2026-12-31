@@ -36,6 +36,7 @@ rec {
   honcho-plugin = import ./honcho-plugin.nix {inherit pkgs;};
 }
 // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+  incus-login = import ./incus-login.nix {inherit pkgs;};
   orcad = pkgs.callPackage ./orcad.nix {};
   x11vnc-utf8 = import ./x11vnc-utf8.nix {inherit pkgs;};
   selkies = import ./selkies.nix {inherit pkgs;};

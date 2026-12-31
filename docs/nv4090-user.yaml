@@ -1,0 +1,65 @@
+description: Ubuntu development container with SSH access through incus-login
+config:
+  boot.autostart: "true"
+  limits.memory: 52GiB
+  limits.memory.swap: 16GiB
+  security.idmap.isolated: "true"
+  security.privileged: "false"
+  security.nesting: "true"
+  cloud-init.user-data: |
+    ## template: jinja
+    #cloud-config
+    users:
+      - name: "{{ v1.local_hostname }}"
+        shell: /bin/bash
+        lock_passwd: true
+        sudo: ALL=(ALL) NOPASSWD:ALL
+    apt:
+      primary:
+        - arches: [default]
+          uri: https://mirrors.ustc.edu.cn/ubuntu
+      security:
+        - arches: [default]
+          uri: https://mirrors.ustc.edu.cn/ubuntu
+    write_files:
+      - path: /etc/ld.so.conf.d/incus-nvidia.conf
+        content: |
+          /opt/incus-nvidia
+    runcmd:
+      - |
+        set -eu
+        apt-get update
+        DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends openssh-sftp-server util-linux ca-certificates curl git rsync
+        ldconfig
+        user="{{ v1.local_hostname }}"
+        home="/home/$user"
+        install -d -m700 -o "$user" -g "$user" "$home/.ssh"
+        curl -fsS --unix-socket /dev/incus/sock http://incus/1.0/config/user.ssh_key > /run/login.pub
+        ssh-keygen -lf /run/login.pub >/dev/null
+        install -m600 -o "$user" -g "$user" /run/login.pub "$home/.ssh/authorized_keys"
+devices:
+  eth0:
+    type: nic
+    network: incusbr0
+    name: eth0
+    security.port_isolation: "true"
+    security.ipv4_filtering: "true"
+    security.ipv6_filtering: "true"
+  root:
+    type: disk
+    pool: default
+    path: /
+  gpu:
+    type: gpu
+    vendorid: 10de
+    mode: "0666"
+  nvidia-lib:
+    type: disk
+    source: /etc/incus-nvidia-lib
+    path: /opt/incus-nvidia
+    readonly: "true"
+  nvidia-smi:
+    type: disk
+    source: /etc/incus-nvidia-smi
+    path: /usr/local/bin/nvidia-smi
+    readonly: "true"
