@@ -1,16 +1,18 @@
 {pkgs}:
-pkgs.buildGoModule rec {
+pkgs.buildGoModule {
   pname = "tssh";
-  version = "0.1.25-unstable-2026-06-29";
+  version = "0.1.30-unstable-2026-12-31";
 
+  # lazyssh passes --tmux-integration. The fork also falls back to TCP
+  # when tsshd cannot start on a destination or jump host.
   src = pkgs.fetchFromGitHub {
     owner = "gaoyifan";
     repo = "trzsz-ssh";
-    rev = "0d9b2576d2c9a1ff22adade6b61d66d7e476be1e";
-    hash = "sha256-4JjqMBxhtSRsVFEZltmB0A8wrO6cXbDg82XI4XI5rf4=";
+    rev = "5c2f9513b6493566489e3d2c97ff9ece6a67aeaa";
+    hash = "sha256-kocfwY+42+VKEpRTIPXgwjy5G2zblcdWaLeIcroL38Y=";
   };
 
-  vendorHash = "sha256-cEV1w4VQUciifTKDhBvgLnqw5OHhbz7OqsgcXxKZ73M=";
+  vendorHash = "sha256-mWtrVy6noTnN3dQax5Ix+TXHGrBcRoLAE1Vnbh75O9c=";
 
   subPackages = ["cmd/tssh"];
 
