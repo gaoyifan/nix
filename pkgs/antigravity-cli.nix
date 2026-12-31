@@ -6,17 +6,17 @@
       x86_64-linux = {
         platform = "linux-x64";
         asset = "cli_linux_x64.tar.gz";
-        hash = "sha256-igjDHFOSE96icFD3L8LLBAwiyYx60Woh08OStv12oWM=";
+        hash = "sha256-W5d2FAAcy5RjdTuJBzx4rSo4yx8o9BFRL58XZOjX9Zc=";
       };
       aarch64-linux = {
         platform = "linux-arm";
         asset = "cli_linux_arm64.tar.gz";
-        hash = "sha256-WynqkDsxFnLz/JzTb1OGmkzY/mHMMfRoI5S/gEJenN0=";
+        hash = "sha256-ZOa0oRs1Hmuae90XdjZxzA7Ru0mkOcLQOV1gV5gbEgA=";
       };
       aarch64-darwin = {
         platform = "darwin-arm";
         asset = "cli_mac_arm64.tar.gz";
-        hash = "sha256-H9OvIaJu6jtDhD5lBHzHvj2P5rSruTfuVhGEvLF0XIo=";
+        hash = "sha256-tz7IfqFo3uqDPJA0lN+w22tcv4wGEflSXMqr1gTYAbg=";
       };
     }
     .${
@@ -26,7 +26,7 @@
 in
   stdenv.mkDerivation rec {
     pname = "antigravity-cli";
-    version = "1.6.6-5246849309868032";
+    version = "1.6.7-6098544143237120";
 
     src = fetchurl {
       url = "https://storage.googleapis.com/antigravity-public/antigravity-cli/${version}/${platform.platform}/${platform.asset}";
