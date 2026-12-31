@@ -21,6 +21,7 @@ in {
   virtualisation.oci-containers = {
     backend = "docker";
     containers.sglang = {
+      autoStart = false;
       # lmsysorg/sglang:v0.5.19, linux/amd64
       image = "lmsysorg/sglang@sha256:37bbbd3444732a464bbc68dee4fb0164e0ce9e18e2f027f3fc967f1152d3c262";
       devices = ["nvidia.com/gpu=GPU-cc73cd6d-bb35-b4ec-7829-cf1be2718f2e"];
