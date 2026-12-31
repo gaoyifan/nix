@@ -153,7 +153,11 @@
       ];
     };
   };
-  systemd.tmpfiles.rules = ["d /data/incus 0711 root root -"];
+  systemd.tmpfiles.rules = [
+    "d /data/incus 0711 root root -"
+    # Cache sequential I/O too, including repeated reads of model weights.
+    "w /sys/block/bcache0/bcache/sequential_cutoff - - - - 0"
+  ];
   systemd.services.incus.unitConfig.RequiresMountsFor = ["/data"];
 
   system.stateVersion = "26.11";
