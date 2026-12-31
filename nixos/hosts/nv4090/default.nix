@@ -76,21 +76,25 @@
   environment.etc."incus/admin.md".source = ../../../docs/nv4090-incus.md;
   environment.etc."incus/default.yaml".source = ../../../docs/nv4090-user.yaml;
   environment.etc."incus/motd".text = ''
-    nv4090 · Incus 容器管理（示例中的 alice 为容器名）
-      incus list                      查看所有容器
-      incus info alice                查看状态与资源用量
-      incus exec alice -- bash        进入容器的 root Shell
-      incus exec alice -- nvidia-smi  查看共享 GPU
-      incus start alice               启动容器
-      incus stop alice                停止容器，会中断用户任务
+    nv4090 | Incus administration
 
-    新建 Ubuntu 用户（将 alice 换成登录名，先核对公钥）
+    Each user has a VM named after their SSH username. No host account is needed.
+
+    Manage VMs (replace alice with the username)
+      incus list                  List all VMs
+      incus info alice            Check status and resource usage
+      incus exec alice -- bash    Open a root shell in the VM
+      incus start alice           Start the VM
+      incus stop alice            Stop the VM and interrupt all jobs in it
+      nvidia-smi                  Check GPU usage across all VMs
+
+    Create an Ubuntu VM (verify the key fingerprint with the user first)
       ssh-keygen -lf alice.pub
       incus launch ubuntu-lts-cloud alice -c user.ssh_key="$(cat alice.pub)"
       incus exec alice -- cloud-init status --wait --long
 
-    用户登录  ssh -p 2222 alice@nv4090.ts.gaof.net
-    换钥、停用与故障排查  less /etc/incus/admin.md
+    User login    ssh -p 2222 alice@nv4090.ts.gaof.net
+    Admin guide   less /etc/incus/admin.md
   '';
   programs.bash.loginShellInit = ''
     case "$EUID:$-" in

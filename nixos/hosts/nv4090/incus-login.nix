@@ -11,8 +11,17 @@
   key = "/var/lib/incus-login/host_ed25519";
 in {
   environment.etc."incus-login/motd".text = ''
-    欢迎登录 nv4090 虚拟机
-    两张 RTX 4090 由所有用户共享。请用 nvidia-smi 查看显存占用和 GPU 使用率。
+    Welcome to your VM on nv4090!
+
+    Both RTX 4090 GPUs are shared. Check availability before starting a job.
+
+      nvidia-smi                               Check GPU and VRAM usage
+      CUDA_VISIBLE_DEVICES=0 python train.py   Run on GPU 0
+      CUDA_VISIBLE_DEVICES=1 python train.py   Run on GPU 1
+
+    You can use sudo to install software in your VM.
+    The NVIDIA driver is provided by the host. You can install the CUDA Toolkit,
+    PyTorch, or other GPU libraries as needed.
   '';
 
   # Ubuntu containers mount these read-only without needing the host Nix store.
