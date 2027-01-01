@@ -51,7 +51,7 @@ in {
   };
 
   systemd.services.gnome-headless = {
-    wantedBy = ["multi-user.target"];
+    # Start GNOME and its Selkies session on demand with systemctl start gnome-headless.
     after = ["systemd-user-sessions.service"];
     environment = {
       XDG_SESSION_TYPE = "wayland";
