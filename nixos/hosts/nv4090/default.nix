@@ -1,4 +1,5 @@
 {
+  lib,
   nixosConfigurationName,
   pkgs,
   username,
@@ -72,6 +73,14 @@
   };
   services.tailscale.gnetMode = "client";
 
+  users.users.root = {
+    # Allow passwordless console login while SSH still requires a key.
+    hashedPasswordFile = lib.mkForce null;
+    hashedPassword = "";
+    openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINDGQsRQxD2BYjWMJIDIgVQaGDkmsY+zr/fh7ujyFBLi kxing@NeighborK"
+    ];
+  };
   users.users.${username}.extraGroups = ["incus-admin"];
   environment.etc."incus/admin.md".source = ../../../docs/nv4090-incus.md;
   environment.etc."incus/default.yaml".source = ../../../docs/nv4090-user.yaml;
