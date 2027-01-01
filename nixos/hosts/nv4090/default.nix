@@ -96,6 +96,8 @@
       incus start alice           Start the VM
       incus stop alice            Stop the VM and interrupt all jobs in it
       nvidia-smi                  Check GPU usage across all VMs
+      incus-last                  List successful SSH connections, newest first
+      incus-lastlog               Show the latest connection per user
 
     Create an Ubuntu VM (verify the key fingerprint with the user first)
       ssh-keygen -lf alice.pub

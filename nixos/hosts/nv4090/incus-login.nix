@@ -9,7 +9,30 @@
   );
   driver = config.hardware.nvidia.package;
   key = "/var/lib/incus-login/host_ed25519";
+  loginHistory = name:
+    pkgs.writeShellApplication {
+      inherit name;
+      runtimeInputs = [config.systemd.package pkgs.gawk];
+      text = ''
+        journalctl --no-pager -r -o cat -u 'incus-login@*' _COMM=incus-login |
+          awk -v latest=${
+          if name == "incus-lastlog"
+          then "1"
+          else "0"
+        } '
+            $3 == "login" && $4 ~ /^user=/ && $5 ~ /^remote=/ {
+              sub(/^user=/, "", $4)
+              if (latest && seen[$4]++) next
+              sub(/^remote=\[?/, "", $5)
+              sub(/\]?:[0-9]+$/, "", $5)
+              printf "%-16s %s %s  %s\n", $4, $1, $2, $5
+            }
+          '
+      '';
+    };
 in {
+  environment.systemPackages = map loginHistory ["incus-last" "incus-lastlog"];
+
   environment.etc."incus-login/motd".text = ''
     Welcome to your VM on nv4090!
 

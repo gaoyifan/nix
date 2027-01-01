@@ -43,7 +43,11 @@ sftp -P 2222 alice@nv4090.ts.gaof.net
 ```
 
 Use TCP forwarding for VS Code Remote-SSH. The VM does not need to run `sshd`.
-Check gateway logs on the host with `journalctl -u 'incus-login@*'`.
+On the host, run `incus-last` to list successful gateway connections newest
+first, or `incus-lastlog` to see the latest connection per username. Both
+show the username, host-local date and time, and source IP. History covers
+the retained journal and includes deleted VMs and SFTP connections.
+For raw gateway logs, run `journalctl -u 'incus-login@*'`.
 
 ## Replace a user's SSH key
 
