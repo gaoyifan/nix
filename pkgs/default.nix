@@ -13,6 +13,7 @@ rec {
   codex-reindex = import ./codex-reindex.nix {
     inherit pkgs codex;
   };
+  codex-sessions = import ./codex-sessions.nix {inherit pkgs;};
   codex-usage = import ./codex-usage.nix {inherit pkgs;};
   cursor-cli = import ./cursor-cli.nix {inherit pkgs;};
   pi-coding-agent = import ./pi-coding-agent.nix {inherit pkgs;};

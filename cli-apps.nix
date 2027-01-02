@@ -25,6 +25,7 @@
         program = "codex-launcher";
       };
       codex-reindex = {};
+      codex-sessions = {};
       codex-usage = {};
       copilot = {
         packagePath = ["copilot-cli"];

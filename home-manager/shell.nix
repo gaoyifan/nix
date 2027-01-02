@@ -36,7 +36,7 @@
         fi
         exec ${dynamicCli.wrapperFiles.${path}.source} "$@"
       '';
-    }) ["codex" "codex-reindex" "reach"]);
+    }) ["codex" "codex-reindex" "codex-sessions" "reach"]);
   zsh-codex-mode = pkgs.fetchFromGitHub {
     owner = "gaoyifan";
     repo = "zsh-codex-mode";
