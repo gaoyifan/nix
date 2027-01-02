@@ -203,7 +203,7 @@
 
     hermes-agent = {
       # Hermes runtime patches depend on its own locked nixpkgs toolchain.
-      url = "github:NousResearch/hermes-agent/v1.1.2";
+      url = "github:NousResearch/hermes-agent/v1.1.3";
     };
 
     anthropic-skills = {
